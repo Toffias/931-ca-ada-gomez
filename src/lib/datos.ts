@@ -101,7 +101,20 @@ export const obtenerProyecto = cache(async (): Promise<Proyecto> => {
     fondoClaro: s.colorFondoClaro || '#f3f1ed',
     tema: s.tema ?? 'oscuro',
     tipografia: s.tipografia ?? 'inter',
-    desarrolladora: { nombre: s.desarrolladora?.nombre, web: s.desarrolladora?.web, logo: imagen(s.desarrolladora?.logo) },
+    desarrolladora: {
+      nombre: s.desarrolladora?.nombre,
+      web: s.desarrolladora?.web,
+      etiqueta: s.desarrolladora?.etiqueta,
+      logo: imagen(s.desarrolladora?.logo),
+      logoClaro: imagen(s.desarrolladora?.logoClaro),
+    },
+    comercializadora: {
+      nombre: s.comercializadora?.nombre,
+      web: s.comercializadora?.web,
+      etiqueta: s.comercializadora?.etiqueta,
+      logo: imagen(s.comercializadora?.logo),
+      logoClaro: imagen(s.comercializadora?.logoClaro),
+    },
     secciones,
     contacto: {
       telefono: s.contacto?.telefono,

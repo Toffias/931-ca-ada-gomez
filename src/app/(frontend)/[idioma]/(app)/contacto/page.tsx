@@ -1,4 +1,5 @@
 import { FormConsulta } from '@/components/proyecto/FormConsulta'
+import { LogoAdaptable, tieneEntidad } from '@/components/proyecto/MarcaEntidad'
 import { Icono } from '@/components/ui/Icono'
 import { obtenerProyecto, obtenerTorres } from '@/lib/datos'
 import { linkWhatsApp } from '@/lib/formato'
@@ -14,11 +15,31 @@ export async function generateMetadata() {
 export default async function PaginaContacto() {
   const [p, torres, t] = await Promise.all([obtenerProyecto(), obtenerTorres(), textosServidor()])
   const c = p.contacto
+  const com = p.comercializadora
+  const des = p.desarrolladora
   const foto = torres[0]?.portada
   return (
     <div className="pantalla pantalla-contacto">
       {foto && <img className="contacto-foto" src={foto.grande} alt={foto.alt} />}
       <section className="contacto-panel">
+        {tieneEntidad(com) && (
+          <div className="contacto-comercializa">
+            <span className="contacto-rol">{t.marca.atencionComercial}</span>
+            {com.logo || com.logoClaro ? (
+              com.web ? (
+                <a className="contacto-comercializa-logo" href={com.web} target="_blank" rel="noreferrer" aria-label={com.nombre || t.marca.comercializa}>
+                  <LogoAdaptable oscuro={com.logo} claro={com.logoClaro} alt={com.nombre || t.marca.comercializa} />
+                </a>
+              ) : (
+                <span className="contacto-comercializa-logo">
+                  <LogoAdaptable oscuro={com.logo} claro={com.logoClaro} alt={com.nombre || t.marca.comercializa} />
+                </span>
+              )
+            ) : (
+              <strong>{com.nombre}</strong>
+            )}
+          </div>
+        )}
         <span className="kicker">{t.contacto.kicker}</span>
         <h1>{t.contacto.titulo}</h1>
         <div className="contacto-canales">
@@ -44,17 +65,30 @@ export default async function PaginaContacto() {
           )}
         </div>
         <FormConsulta pedido={{ origen: 'contacto' }} privacidad={p.privacidad} motivos={c.motivos} />
-        {p.desarrolladora.nombre && (
-          <p className="contacto-credito">
-            {t.contacto.desarrolla}{' '}
-            {p.desarrolladora.web ? (
-              <a href={p.desarrolladora.web} target="_blank" rel="noreferrer">
-                {p.desarrolladora.nombre}
-              </a>
-            ) : (
-              p.desarrolladora.nombre
-            )}
-          </p>
+        {tieneEntidad(des) && (
+          <div className="contacto-credito">
+            <div className="contacto-credito-texto">
+              <span className="contacto-rol">{des.etiqueta || t.contacto.desarrolla}</span>
+              {des.nombre &&
+                (des.web ? (
+                  <a href={des.web} target="_blank" rel="noreferrer">
+                    {des.nombre}
+                  </a>
+                ) : (
+                  <span>{des.nombre}</span>
+                ))}
+            </div>
+            {(des.logo || des.logoClaro) &&
+              (des.web ? (
+                <a className="contacto-credito-logo" href={des.web} target="_blank" rel="noreferrer" aria-label={des.nombre || t.contacto.desarrolla}>
+                  <LogoAdaptable oscuro={des.logo} claro={des.logoClaro} alt={des.nombre || t.contacto.desarrolla} />
+                </a>
+              ) : (
+                <span className="contacto-credito-logo">
+                  <LogoAdaptable oscuro={des.logo} claro={des.logoClaro} alt={des.nombre || t.contacto.desarrolla} />
+                </span>
+              ))}
+          </div>
         )}
       </section>
     </div>

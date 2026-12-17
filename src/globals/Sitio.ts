@@ -110,6 +110,7 @@ export const Sitio: GlobalConfig = {
             },
             {
               name: 'desarrolladora',
+              label: 'Desarrolladora / Constructora',
               type: 'group',
               fields: [
                 {
@@ -117,9 +118,75 @@ export const Sitio: GlobalConfig = {
                   fields: [
                     { name: 'nombre', type: 'text' },
                     { name: 'web', type: 'text' },
+                    {
+                      name: 'etiqueta',
+                      label: 'Etiqueta de rol',
+                      type: 'text',
+                      localized: true,
+                      admin: { placeholder: 'Ej: Desarrolla', description: 'Opcional. Si queda vacía usa "Desarrolla".' },
+                    },
                   ],
                 },
-                { name: 'logo', type: 'upload', relationTo: 'media' },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'logo',
+                      label: 'Logo (tema oscuro y sobre fotos)',
+                      type: 'upload',
+                      relationTo: 'media',
+                      admin: { description: 'Versión clara sobre fondo oscuro. Si no cargás la versión clara, se usa en ambos temas.' },
+                    },
+                    {
+                      name: 'logoClaro',
+                      label: 'Logo (tema claro)',
+                      type: 'upload',
+                      relationTo: 'media',
+                      admin: { description: 'Opcional. Versión oscura para leer sobre fondos claros.' },
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'comercializadora',
+              label: 'Comercializadora / Inmobiliaria',
+              type: 'group',
+              admin: { description: 'Opcional. Cuando está cargada comparte protagonismo con la desarrolladora en el menú, intro, cierre, contacto y folleto.' },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'nombre', type: 'text' },
+                    { name: 'web', type: 'text' },
+                    {
+                      name: 'etiqueta',
+                      label: 'Etiqueta de rol',
+                      type: 'text',
+                      localized: true,
+                      admin: { placeholder: 'Ej: Comercializa', description: 'Opcional. Si queda vacía usa "Comercializa".' },
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'logo',
+                      label: 'Logo (tema oscuro y sobre fotos)',
+                      type: 'upload',
+                      relationTo: 'media',
+                      admin: { description: 'Versión clara sobre fondo oscuro y fotos. Si no cargás la versión clara, se usa en ambos temas.' },
+                    },
+                    {
+                      name: 'logoClaro',
+                      label: 'Logo (tema claro)',
+                      type: 'upload',
+                      relationTo: 'media',
+                      admin: { description: 'Opcional. Versión oscura para leer sobre fondos claros.' },
+                    },
+                  ],
+                },
               ],
             },
           ],

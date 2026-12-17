@@ -110,6 +110,14 @@ export const es = {
     sitioDesarrolladoPor: 'Sitio web desarrollado por',
   },
 
+  marca: {
+    comercializa: 'Comercializa',
+    desarrolla: 'Desarrolla',
+    atencionComercial: 'Atención comercial',
+    emprendimiento: 'Emprendimiento',
+    comercializaDe: (nombre: string) => `Comercializa ${nombre}`,
+  },
+
   qr: {
     titulo: 'Escaneá para ver esta pantalla',
     alt: (url: string) => `Código QR de ${url}`,

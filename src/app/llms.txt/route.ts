@@ -28,6 +28,7 @@ export async function GET() {
   const texto = [
     `# ${p.nombre}`,
     p.eslogan && `> ${p.eslogan}`,
+    p.comercializadora.nombre && `${t.marca.comercializaDe(p.comercializadora.nombre)}${p.comercializadora.web ? ` (${p.comercializadora.web})` : ''}`,
     p.desarrolladora.nombre && `${t.comun.desarrolloDe(p.desarrolladora.nombre)}${p.desarrolladora.web ? ` (${p.desarrolladora.web})` : ''}`,
     `## ${m.proyecto}\n\n${paginas.join('\n')}`,
     visibles.blog && articulos.length && `## ${m.blog}\n\n${articulos.map((a) => link(a.titulo, r.blog(a.slug), a.resumen)).join('\n')}`,

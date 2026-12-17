@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { BotonConsulta, Cifra, Desplazamiento, RecorridoAutomatico, TextoEncendido } from '@/components/landing/Desplazamiento'
+import { FirmaMarcas } from '@/components/proyecto/MarcaEntidad'
 import { EnlaceProfundo } from '@/components/ui/EnlaceProfundo'
 import { Icono } from '@/components/ui/Icono'
 import { cifrasDelProyecto } from '@/lib/cifras'
@@ -251,15 +252,14 @@ export default async function PaginaProyecto() {
           </EnlaceProfundo>
           <BotonConsulta className="boton grande">{t.consulta.consultanos}</BotonConsulta>
         </div>
-        {proyecto.desarrolladora.nombre && (
-          <p className="lp-firma">
-            {proyecto.desarrolladora.logo ? (
-              <img src={proyecto.desarrolladora.logo.url} alt={proyecto.desarrolladora.nombre} />
-            ) : (
-              t.comun.desarrolloDe(proyecto.desarrolladora.nombre)
-            )}
-          </p>
-        )}
+        <FirmaMarcas
+          variante="cierre"
+          enlace
+          comercializadora={proyecto.comercializadora}
+          desarrolladora={proyecto.desarrolladora}
+          etiquetaComercializa={t.marca.comercializa}
+          etiquetaDesarrolla={t.marca.desarrolla}
+        />
         {proyecto.legal && <p className="lp-legal">{proyecto.legal}</p>}
       </section>
     </Desplazamiento>

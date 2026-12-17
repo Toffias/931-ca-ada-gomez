@@ -198,13 +198,77 @@ export async function armarFolleto({ idioma, url, origen }: { idioma: Idioma; ur
     texto(`${dominio}   ${String(paginas).padStart(2, '0')}`, W - M, H - 10, { align: 'right' })
   }
 
+  const esClaro = proyecto.tema === 'claro'
+  const logoDe = (ent: { logo: Imagen | null; logoClaro: Imagen | null }, sobreFoto: boolean) =>
+    sobreFoto ? (ent.logo ?? ent.logoClaro) : esClaro ? (ent.logoClaro ?? ent.logo) : (ent.logo ?? ent.logoClaro)
+
   // ---------- portada ----------
   const fondo = imagen(sitio.intro?.poster) ?? t0?.portada ?? vistas[0]?.imagen ?? null
-  const [fotoPortada, logoProyecto, logoDesarrolladora] = await Promise.all([
+  const [fotoPortada, logoProyecto, logoComPortada, logoDesPortada, logoComPie, logoDesPie] = await Promise.all([
     fondo ? fotoCaja(fondo.grande, origen, W, H, true) : null,
     proyecto.logo ? logo(proyecto.logo.url, origen) : null,
-    proyecto.desarrolladora.logo ? logo(proyecto.desarrolladora.logo.url, origen) : null,
+    logoDe(proyecto.comercializadora, true) ? logo(logoDe(proyecto.comercializadora, true)!.url, origen) : null,
+    logoDe(proyecto.desarrolladora, true) ? logo(logoDe(proyecto.desarrolladora, true)!.url, origen) : null,
+    logoDe(proyecto.comercializadora, false) ? logo(logoDe(proyecto.comercializadora, false)!.url, origen) : null,
+    logoDe(proyecto.desarrolladora, false) ? logo(logoDe(proyecto.desarrolladora, false)!.url, origen) : null,
   ])
+
+  const dibujarFirmas = (
+    entradas: { rol: string; nombre?: string | null; img: Foto | null }[],
+    xBase: number,
+    yFondo: number,
+    align: 'center' | 'left',
+    colorRol: RGB,
+    colorTexto: RGB,
+    colorLinea: RGB,
+  ) => {
+    const activas = entradas.filter((e) => e.img || e.nombre)
+    if (!activas.length) return
+    const maxW = 38
+    const maxH = 9.5
+    const gap = 14
+    const bloques = activas.map((e) => {
+      if (e.img) {
+        const esc = Math.min(maxW / e.img.ancho, maxH / e.img.alto)
+        const w = e.img.ancho * esc
+        const h = e.img.alto * esc
+        fuente(6, 'bold')
+        const rw = pdf.getTextWidth(limpio(e.rol.toUpperCase())) + 0.5 * e.rol.length
+        return { ...e, w, h, ancho: Math.max(w, rw) }
+      }
+      fuente(9, 'bold')
+      const nw = pdf.getTextWidth(limpio(e.nombre ?? ''))
+      fuente(6, 'bold')
+      const rw = pdf.getTextWidth(limpio(e.rol.toUpperCase())) + 0.5 * e.rol.length
+      return { ...e, w: nw, h: 4, ancho: Math.max(nw, rw) }
+    })
+    const totalW = bloques.reduce((acc, b) => acc + b.ancho, 0) + gap * (bloques.length - 1)
+    let x = align === 'center' ? xBase - totalW / 2 : xBase
+    const yRol = yFondo - 14.5
+    bloques.forEach((b, idx) => {
+      if (idx > 0) {
+        pdf.setDrawColor(...colorLinea)
+        pdf.setLineWidth(0.25)
+        pdf.line(x - gap / 2, yRol, x - gap / 2, yFondo)
+      }
+      const cx = align === 'center' ? x + b.ancho / 2 : x
+      fuente(6, 'bold')
+      color(colorRol)
+      const rolTxt = limpio(b.rol.toUpperCase())
+      const rw = pdf.getTextWidth(rolTxt) + 0.5 * rolTxt.length
+      texto(rolTxt, align === 'center' ? cx - rw / 2 : cx, yRol, { charSpace: 0.5 })
+      if (b.img) {
+        const ix = align === 'center' ? cx - b.w / 2 : cx
+        const iy = yRol + 4.5 + (maxH - b.h) / 2
+        poner(b.img, ix, iy, b.w, b.h)
+      } else if (b.nombre) {
+        fuente(9, 'bold')
+        color(colorTexto)
+        texto(b.nombre, align === 'center' ? cx : cx, yRol + 6.5, { align: align === 'center' ? 'center' : 'left' })
+      }
+      x += b.ancho + gap
+    })
+  }
   pagina()
   if (fotoPortada) poner(fotoPortada, 0, 0, W, H)
   const sobre = fotoPortada ? SOBRE_FOTO : c.texto
@@ -231,14 +295,18 @@ export async function armarFolleto({ idioma, url, origen }: { idioma: Idioma; ur
     color(sobre)
     texto(pdf.splitTextToSize(limpio(proyecto.eslogan), W - 6 * M), W / 2, y, { align: 'center' })
   }
-  if (logoDesarrolladora) {
-    const escala = Math.min(40 / logoDesarrolladora.ancho, 11 / logoDesarrolladora.alto)
-    poner(logoDesarrolladora, (W - logoDesarrolladora.ancho * escala) / 2, H - 14 - logoDesarrolladora.alto * escala, logoDesarrolladora.ancho * escala, logoDesarrolladora.alto * escala)
-  } else if (proyecto.desarrolladora.nombre) {
-    fuente(8.5)
-    color(sobre)
-    texto(t.comun.desarrolloDe(proyecto.desarrolladora.nombre), W / 2, H - 18, { align: 'center' })
-  }
+  dibujarFirmas(
+    [
+      { rol: proyecto.comercializadora.etiqueta || t.marca.comercializa, nombre: proyecto.comercializadora.nombre, img: logoComPortada },
+      { rol: proyecto.desarrolladora.etiqueta || t.marca.desarrolla, nombre: proyecto.desarrolladora.nombre, img: logoDesPortada },
+    ],
+    W / 2,
+    H - 12,
+    'center',
+    fotoPortada ? [210, 214, 222] : c.muted,
+    sobre,
+    fotoPortada ? [255, 255, 255] : c.linea,
+  )
 
   // ---------- el proyecto + en números ----------
   const manifiesto = proyecto.descripcion || t0?.bajada
@@ -463,14 +531,18 @@ export async function armarFolleto({ idioma, url, origen }: { idioma: Idioma; ur
   texto(pdf.splitTextToSize(limpio(t.folleto.escanear), ladoQR), xQR + ladoQR / 2, yQR + ladoQR + 4, { align: 'center' })
 
   const yLegal = H - M - 16
-  if (logoDesarrolladora) {
-    const escala = Math.min(40 / logoDesarrolladora.ancho, 12 / logoDesarrolladora.alto)
-    poner(logoDesarrolladora, M, yLegal - 18, logoDesarrolladora.ancho * escala, logoDesarrolladora.alto * escala)
-  } else if (proyecto.desarrolladora.nombre) {
-    fuente(9, 'bold')
-    color(c.texto2)
-    texto(t.comun.desarrolloDe(proyecto.desarrolladora.nombre), M, yLegal - 12)
-  }
+  dibujarFirmas(
+    [
+      { rol: proyecto.comercializadora.etiqueta || t.marca.comercializa, nombre: proyecto.comercializadora.nombre, img: logoComPie },
+      { rol: proyecto.desarrolladora.etiqueta || t.marca.desarrolla, nombre: proyecto.desarrolladora.nombre, img: logoDesPie },
+    ],
+    M,
+    yLegal - 6,
+    'left',
+    c.muted,
+    c.texto2,
+    c.linea,
+  )
   if (proyecto.legal) {
     pdf.setDrawColor(...c.linea)
     pdf.setLineWidth(0.3)

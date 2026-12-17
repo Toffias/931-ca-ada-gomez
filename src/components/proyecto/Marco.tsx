@@ -16,6 +16,7 @@ import { Icono } from '../ui/Icono'
 import { useRutas, useTextos } from '../ui/ProveedorIdioma'
 import { BotonTema } from './BotonTema'
 import { ConsultaModal } from './ConsultaModal'
+import { LogoAdaptable, tieneEntidad } from './MarcaEntidad'
 import { ModalQR } from './ModalQR'
 import { PantallaCarga } from './PantallaCarga'
 import { SelectorIdioma } from './SelectorIdioma'
@@ -23,7 +24,7 @@ import { SincronizarDisponibilidad } from './SincronizarDisponibilidad'
 import { ModalSuscripcionObra } from './SuscripcionObra'
 
 type Props = {
-  proyecto: Pick<Proyecto, 'nombre' | 'eslogan' | 'logo' | 'contacto' | 'legal' | 'privacidad' | 'desarrolladora' | 'tema'>
+  proyecto: Pick<Proyecto, 'nombre' | 'eslogan' | 'logo' | 'contacto' | 'legal' | 'privacidad' | 'desarrolladora' | 'comercializadora' | 'tema'>
   menu: ItemMenu[]
   disponibilidad: Disponibilidad
   /** sección Obra prendida en el admin: ofrece la suscripción a los avances la primera vez */
@@ -66,6 +67,10 @@ export function Marco({ proyecto, menu, disponibilidad, suscripcionObra, imagenO
   const activo = (href: string) => seccion(href) === seccion(pathname)
 
   const c = proyecto.contacto
+  const com = proyecto.comercializadora
+  const des = proyecto.desarrolladora
+  const conComercializadora = tieneEntidad(com)
+  const conDesarrolladora = tieneEntidad(des)
   return (
     <div className="marco">
       <SincronizarDisponibilidad inicial={disponibilidad} />
@@ -99,8 +104,25 @@ export function Marco({ proyecto, menu, disponibilidad, suscripcionObra, imagenO
           <button className="boton-icono" aria-label={t.marco.cerrarMenu} onClick={() => set({ menuAbierto: false })}>
             <Icono nombre="cerrar" />
           </button>
-          <EnlaceProfundo href={rutas.intro()} tipo="salir" className="marca-proyecto menu-logo">
-            {proyecto.logo ? <img src={proyecto.logo.url} alt={proyecto.nombre} /> : proyecto.nombre}
+          <EnlaceProfundo
+            href={rutas.intro()}
+            tipo="salir"
+            className={`marca-proyecto menu-logo${!proyecto.logo && conComercializadora ? ' menu-logo-comercial' : ''}`}
+          >
+            {proyecto.logo ? (
+              <img src={proyecto.logo.url} alt={proyecto.nombre} />
+            ) : conComercializadora ? (
+              <>
+                <span className="menu-rol">{com.etiqueta || t.marca.comercializa}</span>
+                {com.logo || com.logoClaro ? (
+                  <LogoAdaptable oscuro={com.logo} claro={com.logoClaro} alt={com.nombre || t.marca.comercializa} />
+                ) : (
+                  <span className="menu-logo-texto">{com.nombre}</span>
+                )}
+              </>
+            ) : (
+              proyecto.nombre
+            )}
           </EnlaceProfundo>
         </div>
         <ul>
@@ -125,6 +147,31 @@ export function Marco({ proyecto, menu, disponibilidad, suscripcionObra, imagenO
           ))}
         </ul>
         <div className="menu-pie">
+          {conDesarrolladora && (
+            <div className="menu-desarrolladora">
+              <div className="menu-desarrolladora-texto">
+                <span className="menu-rol">{des.etiqueta || t.marca.desarrolla}</span>
+                {des.nombre &&
+                  (des.web ? (
+                    <a href={des.web} target="_blank" rel="noreferrer">
+                      {des.nombre}
+                    </a>
+                  ) : (
+                    <span>{des.nombre}</span>
+                  ))}
+              </div>
+              {(des.logo || des.logoClaro) &&
+                (des.web ? (
+                  <a className="menu-desarrolladora-logo" href={des.web} target="_blank" rel="noreferrer" aria-label={des.nombre || t.marca.desarrolla}>
+                    <LogoAdaptable oscuro={des.logo} claro={des.logoClaro} alt={des.nombre || t.marca.desarrolla} />
+                  </a>
+                ) : (
+                  <span className="menu-desarrolladora-logo">
+                    <LogoAdaptable oscuro={des.logo} claro={des.logoClaro} alt={des.nombre || t.marca.desarrolla} />
+                  </span>
+                ))}
+            </div>
+          )}
           <div className="menu-contacto">
             {c.whatsapp && (
               <a href={linkWhatsApp(c.whatsapp, t.comun.whatsappProyecto(proyecto.nombre))} target="_blank" rel="noreferrer" aria-label="WhatsApp">
@@ -173,7 +220,8 @@ export function Marco({ proyecto, menu, disponibilidad, suscripcionObra, imagenO
         nombre={proyecto.nombre}
         logo={proyecto.logo}
         eslogan={proyecto.eslogan}
-        desarrolladora={proyecto.desarrolladora.nombre}
+        desarrolladora={proyecto.desarrolladora}
+        comercializadora={proyecto.comercializadora}
       />
     </div>
   )

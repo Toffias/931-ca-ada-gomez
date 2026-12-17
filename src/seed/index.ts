@@ -165,6 +165,10 @@ async function main() {
   // arranca en el mismo cuadro que inicio.webp y avanza hasta el hall (sin audio, con faststart)
   const entrada = await subir('entrada.mp4', `Recorrido desde la calle hasta el hall de ${NOMBRE}`)
   const favicon = await subir('favicon.svg', 'Monograma de Male Group S.A.')
+  const logoNordeOscuro = await subir('logos/norde-oscuro.png', 'Norde Propiedades')
+  const logoNordeClaro = await subir('logos/norde-claro.png', 'Norde Propiedades')
+  const logoMaleOscuro = await subir('logos/male-group-oscuro.png', 'Male Group S.A.')
+  const logoMaleClaro = await subir('logos/male-group-claro.png', 'Male Group S.A.')
   const galeria = [
     { imagen: izquierda.id, epigrafe: 'Fachada' },
     { imagen: derecha.id, epigrafe: 'Desde la vereda de enfrente' },
@@ -237,7 +241,16 @@ async function main() {
       tipografia: 'inter',
       tema: 'oscuro',
       favicon: favicon.id,
-      desarrolladora: { nombre: 'Male Group S.A.' },
+      desarrolladora: {
+        nombre: 'Male Group S.A.',
+        logo: logoMaleOscuro.id,
+        logoClaro: logoMaleClaro.id,
+      },
+      comercializadora: {
+        nombre: 'Norde Propiedades',
+        logo: logoNordeOscuro.id,
+        logoClaro: logoNordeClaro.id,
+      },
       secciones: {
         disponibilidad: true,
         amenities: false,

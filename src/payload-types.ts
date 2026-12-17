@@ -1214,7 +1214,37 @@ export interface Sitio {
   desarrolladora?: {
     nombre?: string | null;
     web?: string | null;
+    /**
+     * Opcional. Si queda vacía usa "Desarrolla".
+     */
+    etiqueta?: string | null;
+    /**
+     * Versión clara sobre fondo oscuro. Si no cargás la versión clara, se usa en ambos temas.
+     */
     logo?: (number | null) | Media;
+    /**
+     * Opcional. Versión oscura para leer sobre fondos claros.
+     */
+    logoClaro?: (number | null) | Media;
+  };
+  /**
+   * Opcional. Cuando está cargada comparte protagonismo con la desarrolladora en el menú, intro, cierre, contacto y folleto.
+   */
+  comercializadora?: {
+    nombre?: string | null;
+    web?: string | null;
+    /**
+     * Opcional. Si queda vacía usa "Comercializa".
+     */
+    etiqueta?: string | null;
+    /**
+     * Versión clara sobre fondo oscuro y fotos. Si no cargás la versión clara, se usa en ambos temas.
+     */
+    logo?: (number | null) | Media;
+    /**
+     * Opcional. Versión oscura para leer sobre fondos claros.
+     */
+    logoClaro?: (number | null) | Media;
   };
   secciones?: {
     disponibilidad?: boolean | null;
@@ -1357,7 +1387,18 @@ export interface SitioSelect<T extends boolean = true> {
     | {
         nombre?: T;
         web?: T;
+        etiqueta?: T;
         logo?: T;
+        logoClaro?: T;
+      };
+  comercializadora?:
+    | T
+    | {
+        nombre?: T;
+        web?: T;
+        etiqueta?: T;
+        logo?: T;
+        logoClaro?: T;
       };
   secciones?:
     | T

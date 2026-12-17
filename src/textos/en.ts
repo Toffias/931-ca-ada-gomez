@@ -103,6 +103,14 @@ export const en: Textos = {
     sitioDesarrolladoPor: 'Website developed by',
   },
 
+  marca: {
+    comercializa: 'Marketed by',
+    desarrolla: 'Developed by',
+    atencionComercial: 'Sales & enquiries',
+    emprendimiento: 'Development',
+    comercializaDe: (nombre) => `Marketed by ${nombre}`,
+  },
+
   qr: {
     titulo: 'Scan to open this screen',
     alt: (url) => `QR code for ${url}`,

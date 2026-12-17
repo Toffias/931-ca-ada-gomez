@@ -21,6 +21,16 @@ export type Tema = 'oscuro' | 'claro' | 'sistema'
 
 export type Seccion = 'disponibilidad' | 'amenities' | 'recorridos' | 'galeria' | 'video' | 'obra' | 'ubicacion' | 'modo3d' | 'blog'
 
+export type EntidadMarca = {
+  nombre?: string | null
+  web?: string | null
+  etiqueta?: string | null
+  /** versión para tema oscuro y sobre fotos (y fallback en tema claro si no hay logoClaro) */
+  logo: Imagen | null
+  /** versión opcional para fondos claros */
+  logoClaro: Imagen | null
+}
+
 export type Proyecto = {
   nombre: string
   eslogan?: string | null
@@ -34,7 +44,8 @@ export type Proyecto = {
   /** tema con el que abre el sitio; el visitante lo puede cambiar */
   tema: Tema
   tipografia: 'inter' | 'manrope' | 'cormorant'
-  desarrolladora: { nombre?: string | null; web?: string | null; logo: Imagen | null }
+  desarrolladora: EntidadMarca
+  comercializadora: EntidadMarca
   secciones: Record<Seccion, boolean>
   contacto: {
     telefono?: string | null

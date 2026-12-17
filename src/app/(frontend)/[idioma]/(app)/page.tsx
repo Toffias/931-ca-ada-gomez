@@ -2,6 +2,7 @@ import { preload } from 'react-dom'
 
 import { FondoConNubes } from '@/components/proyecto/FondoConNubes'
 import { BotonEntrar, IntroConEntrada } from '@/components/proyecto/IntroConEntrada'
+import { FirmaMarcas, tieneEntidad } from '@/components/proyecto/MarcaEntidad'
 import { imagen, obtenerProyecto, obtenerSitio, obtenerTorres } from '@/lib/datos'
 import { vistasGiro } from '@/lib/escenas'
 import { rutasServidor, textosServidor } from '@/lib/idioma-servidor'
@@ -53,7 +54,17 @@ export default async function Intro() {
         </BotonEntrar>
       </div>
 
-      {proyecto.desarrolladora.nombre && <p className="intro-firma">{tx.comun.desarrolloDe(proyecto.desarrolladora.nombre)}</p>}
+      {(tieneEntidad(proyecto.comercializadora) || tieneEntidad(proyecto.desarrolladora)) && (
+        <div className="intro-firma">
+          <FirmaMarcas
+            variante="intro"
+            comercializadora={proyecto.comercializadora}
+            desarrolladora={proyecto.desarrolladora}
+            etiquetaComercializa={tx.marca.comercializa}
+            etiquetaDesarrolla={tx.marca.desarrolla}
+          />
+        </div>
+      )}
     </IntroConEntrada>
   )
 }
