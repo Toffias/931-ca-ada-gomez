@@ -6,6 +6,7 @@ import * as migration_20260929_221042_blog_autores from './20260929_221042_blog_
 import * as migration_20261028_000935_video_entrada from './20261028_000935_video_entrada';
 import * as migration_20261102_164341_suscripcion_obra from './20261102_164341_suscripcion_obra';
 import * as migration_20261217_041534_cobranding from './20261217_041534_cobranding';
+import * as migration_20261217_131305_ubicacion_logos from './20261217_131305_ubicacion_logos';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261217_041534_cobranding.up,
     down: migration_20261217_041534_cobranding.down,
-    name: '20261217_041534_cobranding'
+    name: '20261217_041534_cobranding',
+  },
+  {
+    up: migration_20261217_131305_ubicacion_logos.up,
+    down: migration_20261217_131305_ubicacion_logos.down,
+    name: '20261217_131305_ubicacion_logos'
   },
 ];

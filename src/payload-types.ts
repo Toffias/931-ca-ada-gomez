@@ -1193,9 +1193,25 @@ export interface Sitio {
   nombre: string;
   eslogan?: string | null;
   /**
-   * Ideal: SVG claro sobre fondo oscuro.
+   * Opcional. Versión clara sobre fondo oscuro.
    */
   logo?: (number | null) | Media;
+  /**
+   * Opcional. Versión oscura sobre fondo claro.
+   */
+  logoClaro?: (number | null) | Media;
+  /**
+   * Se adapta automáticamente al tema claro u oscuro del sitio.
+   */
+  logoMenu?: ('comercializadora' | 'desarrolladora' | 'proyecto' | 'nombre') | null;
+  /**
+   * Qué marca se muestra en el centro de la pantalla inicial y el hero.
+   */
+  logoIntro?: ('proyecto' | 'comercializadora' | 'desarrolladora' | 'nombre') | null;
+  /**
+   * Elige si sobre la imagen de portada se usa el logo claro (white) o el oscuro (dark).
+   */
+  logoIntroVariante?: ('oscuro' | 'claro') | null;
   /**
    * Ícono de la pestaña del navegador. PNG o SVG cuadrado (ideal 512 × 512), que se lea en chico.
    */
@@ -1376,6 +1392,10 @@ export interface SitioSelect<T extends boolean = true> {
   nombre?: T;
   eslogan?: T;
   logo?: T;
+  logoClaro?: T;
+  logoMenu?: T;
+  logoIntro?: T;
+  logoIntroVariante?: T;
   favicon?: T;
   colorAcento?: T;
   tema?: T;

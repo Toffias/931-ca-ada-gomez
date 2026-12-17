@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import { BotonConsulta, Cifra, Desplazamiento, RecorridoAutomatico, TextoEncendido } from '@/components/landing/Desplazamiento'
-import { FirmaMarcas } from '@/components/proyecto/MarcaEntidad'
+import { FirmaMarcas, LogoAdaptable, resolverLogo } from '@/components/proyecto/MarcaEntidad'
 import { EnlaceProfundo } from '@/components/ui/EnlaceProfundo'
 import { Icono } from '@/components/ui/Icono'
 import { cifrasDelProyecto } from '@/lib/cifras'
@@ -49,6 +49,11 @@ export default async function PaginaProyecto() {
   const u = sitio.ubicacion
   const fotoUbicacion = imagen(u?.foto) ?? imagen(u?.mapaIlustrado) ?? t0?.galeria[0] ?? null
   const conAmenities = visibles.amenities && amenities.length > 0
+  const logoHero = resolverLogo(proyecto, proyecto.logoIntro, {
+    comercializa: t.marca.comercializa,
+    desarrolla: t.marca.desarrolla,
+  })
+  const tieneLogoHero = Boolean(logoHero.oscuro || logoHero.claro)
 
   return (
     <Desplazamiento className="pantalla-proyecto">
@@ -77,7 +82,17 @@ export default async function PaginaProyecto() {
               {t0.entrega ? ` · ${t.intro.entrega(t0.entrega)}` : ''}
             </span>
           )}
-          {proyecto.logo ? <img className="lp-hero-logo" src={proyecto.logo.url} alt={proyecto.nombre} /> : <h1>{proyecto.nombre}</h1>}
+          {tieneLogoHero ? (
+            <LogoAdaptable
+              className="lp-hero-logo"
+              oscuro={logoHero.oscuro}
+              claro={logoHero.claro}
+              alt={logoHero.alt}
+              forzar={proyecto.logoIntroVariante}
+            />
+          ) : (
+            <h1>{proyecto.nombre}</h1>
+          )}
           {proyecto.eslogan && <p>{proyecto.eslogan}</p>}
         </div>
         <RecorridoAutomatico texto={tx.recorrido} detener={tx.detenerRecorrido} />

@@ -16,7 +16,7 @@ import { Icono } from '../ui/Icono'
 import { useRutas, useTextos } from '../ui/ProveedorIdioma'
 import { BotonTema } from './BotonTema'
 import { ConsultaModal } from './ConsultaModal'
-import { LogoAdaptable, tieneEntidad } from './MarcaEntidad'
+import { LogoAdaptable, resolverLogo, tieneEntidad } from './MarcaEntidad'
 import { ModalQR } from './ModalQR'
 import { PantallaCarga } from './PantallaCarga'
 import { SelectorIdioma } from './SelectorIdioma'
@@ -24,7 +24,20 @@ import { SincronizarDisponibilidad } from './SincronizarDisponibilidad'
 import { ModalSuscripcionObra } from './SuscripcionObra'
 
 type Props = {
-  proyecto: Pick<Proyecto, 'nombre' | 'eslogan' | 'logo' | 'contacto' | 'legal' | 'privacidad' | 'desarrolladora' | 'comercializadora' | 'tema'>
+  proyecto: Pick<
+    Proyecto,
+    | 'nombre'
+    | 'eslogan'
+    | 'logo'
+    | 'logoClaro'
+    | 'logoMenu'
+    | 'contacto'
+    | 'legal'
+    | 'privacidad'
+    | 'desarrolladora'
+    | 'comercializadora'
+    | 'tema'
+  >
   menu: ItemMenu[]
   disponibilidad: Disponibilidad
   /** sección Obra prendida en el admin: ofrece la suscripción a los avances la primera vez */
@@ -69,8 +82,16 @@ export function Marco({ proyecto, menu, disponibilidad, suscripcionObra, imagenO
   const c = proyecto.contacto
   const com = proyecto.comercializadora
   const des = proyecto.desarrolladora
-  const conComercializadora = tieneEntidad(com)
-  const conDesarrolladora = tieneEntidad(des)
+  const etiquetas = { comercializa: t.marca.comercializa, desarrolla: t.marca.desarrolla }
+  const cabecera = resolverLogo(proyecto, proyecto.logoMenu, etiquetas)
+  const tieneLogoCabecera = Boolean(cabecera.oscuro || cabecera.claro)
+  // Si en la cabecera se muestra la desarrolladora, al pie pasa la comercializadora para no repetir la misma marca.
+  const entidadPie =
+    proyecto.logoMenu === 'desarrolladora' && tieneEntidad(com)
+      ? { entidad: com, rol: com.etiqueta || t.marca.comercializa }
+      : tieneEntidad(des)
+        ? { entidad: des, rol: des.etiqueta || t.marca.desarrolla }
+        : null
   return (
     <div className="marco">
       <SincronizarDisponibilidad inicial={disponibilidad} />
@@ -107,21 +128,13 @@ export function Marco({ proyecto, menu, disponibilidad, suscripcionObra, imagenO
           <EnlaceProfundo
             href={rutas.intro()}
             tipo="salir"
-            className={`marca-proyecto menu-logo${!proyecto.logo && conComercializadora ? ' menu-logo-comercial' : ''}`}
+            className={`marca-proyecto menu-logo${cabecera.rol || tieneLogoCabecera ? ' menu-logo-comercial' : ''}`}
           >
-            {proyecto.logo ? (
-              <img src={proyecto.logo.url} alt={proyecto.nombre} />
-            ) : conComercializadora ? (
-              <>
-                <span className="menu-rol">{com.etiqueta || t.marca.comercializa}</span>
-                {com.logo || com.logoClaro ? (
-                  <LogoAdaptable oscuro={com.logo} claro={com.logoClaro} alt={com.nombre || t.marca.comercializa} />
-                ) : (
-                  <span className="menu-logo-texto">{com.nombre}</span>
-                )}
-              </>
+            {cabecera.rol && <span className="menu-rol">{cabecera.rol}</span>}
+            {tieneLogoCabecera ? (
+              <LogoAdaptable oscuro={cabecera.oscuro} claro={cabecera.claro} alt={cabecera.alt} />
             ) : (
-              proyecto.nombre
+              <span className="menu-logo-texto">{cabecera.texto}</span>
             )}
           </EnlaceProfundo>
         </div>
@@ -147,27 +160,41 @@ export function Marco({ proyecto, menu, disponibilidad, suscripcionObra, imagenO
           ))}
         </ul>
         <div className="menu-pie">
-          {conDesarrolladora && (
+          {entidadPie && (
             <div className="menu-desarrolladora">
               <div className="menu-desarrolladora-texto">
-                <span className="menu-rol">{des.etiqueta || t.marca.desarrolla}</span>
-                {des.nombre &&
-                  (des.web ? (
-                    <a href={des.web} target="_blank" rel="noreferrer">
-                      {des.nombre}
+                <span className="menu-rol">{entidadPie.rol}</span>
+                {entidadPie.entidad.nombre &&
+                  (entidadPie.entidad.web ? (
+                    <a href={entidadPie.entidad.web} target="_blank" rel="noreferrer">
+                      {entidadPie.entidad.nombre}
                     </a>
                   ) : (
-                    <span>{des.nombre}</span>
+                    <span>{entidadPie.entidad.nombre}</span>
                   ))}
               </div>
-              {(des.logo || des.logoClaro) &&
-                (des.web ? (
-                  <a className="menu-desarrolladora-logo" href={des.web} target="_blank" rel="noreferrer" aria-label={des.nombre || t.marca.desarrolla}>
-                    <LogoAdaptable oscuro={des.logo} claro={des.logoClaro} alt={des.nombre || t.marca.desarrolla} />
+              {(entidadPie.entidad.logo || entidadPie.entidad.logoClaro) &&
+                (entidadPie.entidad.web ? (
+                  <a
+                    className="menu-desarrolladora-logo"
+                    href={entidadPie.entidad.web}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={entidadPie.entidad.nombre || entidadPie.rol}
+                  >
+                    <LogoAdaptable
+                      oscuro={entidadPie.entidad.logo}
+                      claro={entidadPie.entidad.logoClaro}
+                      alt={entidadPie.entidad.nombre || entidadPie.rol}
+                    />
                   </a>
                 ) : (
                   <span className="menu-desarrolladora-logo">
-                    <LogoAdaptable oscuro={des.logo} claro={des.logoClaro} alt={des.nombre || t.marca.desarrolla} />
+                    <LogoAdaptable
+                      oscuro={entidadPie.entidad.logo}
+                      claro={entidadPie.entidad.logoClaro}
+                      alt={entidadPie.entidad.nombre || entidadPie.rol}
+                    />
                   </span>
                 ))}
             </div>
@@ -219,6 +246,7 @@ export function Marco({ proyecto, menu, disponibilidad, suscripcionObra, imagenO
       <PantallaCarga
         nombre={proyecto.nombre}
         logo={proyecto.logo}
+        logoClaro={proyecto.logoClaro}
         eslogan={proyecto.eslogan}
         desarrolladora={proyecto.desarrolladora}
         comercializadora={proyecto.comercializadora}

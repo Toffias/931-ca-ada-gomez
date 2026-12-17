@@ -2,7 +2,7 @@ import { preload } from 'react-dom'
 
 import { FondoConNubes } from '@/components/proyecto/FondoConNubes'
 import { BotonEntrar, IntroConEntrada } from '@/components/proyecto/IntroConEntrada'
-import { FirmaMarcas, tieneEntidad } from '@/components/proyecto/MarcaEntidad'
+import { FirmaMarcas, LogoAdaptable, resolverLogo, tieneEntidad } from '@/components/proyecto/MarcaEntidad'
 import { imagen, obtenerProyecto, obtenerSitio, obtenerTorres } from '@/lib/datos'
 import { vistasGiro } from '@/lib/escenas'
 import { rutasServidor, textosServidor } from '@/lib/idioma-servidor'
@@ -33,6 +33,11 @@ export default async function Intro() {
 
   const t = torres[0]
   const destino = t ? rutas.planta(t.slug, pisoInicial(t)) : rutas.giro(0)
+  const logoCentro = resolverLogo(proyecto, proyecto.logoIntro, {
+    comercializa: tx.marca.comercializa,
+    desarrolla: tx.marca.desarrolla,
+  })
+  const tieneLogoCentro = Boolean(logoCentro.oscuro || logoCentro.claro)
   return (
     <IntroConEntrada video={entrada} href={destino}>
       {video ? (
@@ -47,7 +52,17 @@ export default async function Intro() {
 
       <div className="intro-contenido">
         {t?.estadoObra && <span className="kicker">{tx.estadoObra[t.estadoObra] ?? t.estadoObra}{t.entrega ? ` · ${tx.intro.entrega(t.entrega)}` : ''}</span>}
-        {proyecto.logo ? <img className="intro-logo" src={proyecto.logo.url} alt={proyecto.nombre} /> : <h1>{proyecto.nombre}</h1>}
+        {tieneLogoCentro ? (
+          <LogoAdaptable
+            className="intro-logo"
+            oscuro={logoCentro.oscuro}
+            claro={logoCentro.claro}
+            alt={logoCentro.alt}
+            forzar={proyecto.logoIntroVariante}
+          />
+        ) : (
+          <h1>{proyecto.nombre}</h1>
+        )}
         {proyecto.eslogan && <p className="intro-eslogan">{proyecto.eslogan}</p>}
         <BotonEntrar className="boton primario grande" href={destino}>
           {tx.comun.entrar}

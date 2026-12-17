@@ -21,6 +21,9 @@ export type Tema = 'oscuro' | 'claro' | 'sistema'
 
 export type Seccion = 'disponibilidad' | 'amenities' | 'recorridos' | 'galeria' | 'video' | 'obra' | 'ubicacion' | 'modo3d' | 'blog'
 
+export type FuenteLogo = 'proyecto' | 'comercializadora' | 'desarrolladora' | 'nombre'
+export type VarianteFondoLogo = 'oscuro' | 'claro'
+
 export type EntidadMarca = {
   nombre?: string | null
   web?: string | null
@@ -35,6 +38,11 @@ export type Proyecto = {
   nombre: string
   eslogan?: string | null
   logo: Imagen | null
+  logoClaro: Imagen | null
+  logoMenu: FuenteLogo
+  logoIntro: FuenteLogo
+  /** versión fija del logo sobre la imagen de portada ('oscuro' = logo blanco/claro, 'claro' = logo negro/oscuro) */
+  logoIntroVariante: VarianteFondoLogo
   /** ícono de la pestaña; sin él, el del navegador */
   favicon: Imagen | null
   acento: string

@@ -6,7 +6,7 @@ import { useProyecto } from '@/lib/store-proyecto'
 import type { EntidadMarca, Imagen } from '@/lib/tipos'
 
 import { useTextos } from '../ui/ProveedorIdioma'
-import { FirmaMarcas, tieneEntidad } from './MarcaEntidad'
+import { FirmaMarcas, LogoAdaptable, tieneEntidad } from './MarcaEntidad'
 
 /** duración mínima para que la barra y la entrada se lean suaves sin parpadeo */
 const MIN_MS = 650
@@ -23,6 +23,7 @@ let cargaMostrada = false
 type Props = {
   nombre: string
   logo?: Imagen | null
+  logoClaro?: Imagen | null
   eslogan?: string | null
   desarrolladora?: EntidadMarca | null
   comercializadora?: EntidadMarca | null
@@ -32,7 +33,7 @@ type Props = {
  * Pantalla de carga inicial: aparece desde el primer frame del HTML mientras cargan las fuentes y la imagen
  * principal, y al terminar se levanta como una cortina de abajo hacia arriba descubriendo el sitio.
  */
-export function PantallaCarga({ nombre, logo, eslogan, desarrolladora, comercializadora }: Props) {
+export function PantallaCarga({ nombre, logo, logoClaro, eslogan, desarrolladora, comercializadora }: Props) {
   const set = useProyecto((s) => s.set)
   const t = useTextos()
   const [fase, setFase] = useState<'cargando' | 'saliendo' | 'oculta'>(() => (cargaMostrada ? 'oculta' : 'cargando'))
@@ -136,7 +137,7 @@ export function PantallaCarga({ nombre, logo, eslogan, desarrolladora, comercial
       <div className="pantalla-carga-centro">
         {kicker && <span className="pantalla-carga-kicker">{kicker}</span>}
         <div className="pantalla-carga-marca">
-          {logo ? <img src={logo.url} alt={nombre} /> : <strong>{nombre}</strong>}
+          {logo || logoClaro ? <LogoAdaptable oscuro={logo} claro={logoClaro} alt={nombre} /> : <strong>{nombre}</strong>}
         </div>
         {eslogan && <p className="pantalla-carga-eslogan">{eslogan}</p>}
         <div className="pantalla-carga-progreso" aria-hidden>

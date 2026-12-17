@@ -52,7 +52,8 @@
 .lp-hero-texto > :nth-child(3) { animation-delay: .24s; }
 .lp-hero-texto h1 { margin: 0; font-size: clamp(46px, 8.5vw, 124px); line-height: .92; letter-spacing: -.035em; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.5), 0 4px 40px rgba(0,0,0,.35); }
 .lp-hero-texto p { margin: 0; font-size: clamp(17px, 1.8vw, 22px); color: #e3e7ed; max-width: 560px; line-height: 1.4; }
-.lp-hero-logo { max-width: min(460px, 72vw); max-height: 150px; width: auto; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)) drop-shadow(0 3px 14px rgba(0,0,0,.35)); }
+.lp-hero-logo { max-width: min(460px, 72vw); max-height: 150px; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)) drop-shadow(0 3px 14px rgba(0,0,0,.35)); }
+.lp-hero-logo.logo-sobre-claro { filter: drop-shadow(0 1px 10px rgba(255,255,255,.45)); }
 .lp-bajar { position: absolute; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1; display: grid; justify-items: center; gap: 4px; font-size: 11.5px; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,.7); opacity: calc(1 - var(--p, 0) * 6); }
 .lp-bajar svg { animation: rebotar 1.8s ease-in-out infinite; }
 @keyframes rebotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }

@@ -59,7 +59,67 @@ export const Sitio: GlobalConfig = {
                 { name: 'eslogan', type: 'text', localized: true },
               ],
             },
-            { name: 'logo', type: 'upload', relationTo: 'media', admin: { description: 'Ideal: SVG claro sobre fondo oscuro.' } },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'logo',
+                  label: 'Logo del proyecto (tema oscuro y sobre fotos)',
+                  type: 'upload',
+                  relationTo: 'media',
+                  admin: { description: 'Opcional. Versión clara sobre fondo oscuro.' },
+                },
+                {
+                  name: 'logoClaro',
+                  label: 'Logo del proyecto (tema claro)',
+                  type: 'upload',
+                  relationTo: 'media',
+                  admin: { description: 'Opcional. Versión oscura sobre fondo claro.' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'logoMenu',
+                  label: 'Logo en el menú lateral',
+                  type: 'select',
+                  defaultValue: 'comercializadora',
+                  options: [
+                    { label: 'Comercializadora / Inmobiliaria', value: 'comercializadora' },
+                    { label: 'Desarrolladora / Constructora', value: 'desarrolladora' },
+                    { label: 'Logo del proyecto', value: 'proyecto' },
+                    { label: 'Sólo nombre del proyecto (texto)', value: 'nombre' },
+                  ],
+                  admin: { description: 'Se adapta automáticamente al tema claro u oscuro del sitio.' },
+                },
+                {
+                  name: 'logoIntro',
+                  label: 'Logo en el centro de la portada',
+                  type: 'select',
+                  defaultValue: 'proyecto',
+                  options: [
+                    { label: 'Logo del proyecto (o nombre si no hay)', value: 'proyecto' },
+                    { label: 'Comercializadora / Inmobiliaria', value: 'comercializadora' },
+                    { label: 'Desarrolladora / Constructora', value: 'desarrolladora' },
+                    { label: 'Sólo nombre del proyecto (texto)', value: 'nombre' },
+                  ],
+                  admin: { description: 'Qué marca se muestra en el centro de la pantalla inicial y el hero.' },
+                },
+                {
+                  name: 'logoIntroVariante',
+                  label: 'Versión del logo en portada (sobre imagen)',
+                  type: 'select',
+                  defaultValue: 'oscuro',
+                  options: [
+                    { label: 'Blanco / claro (para imagen de fondo oscura)', value: 'oscuro' },
+                    { label: 'Negro / oscuro (para imagen de fondo clara)', value: 'claro' },
+                  ],
+                  admin: { description: 'Elige si sobre la imagen de portada se usa el logo claro (white) o el oscuro (dark).' },
+                },
+              ],
+            },
             {
               name: 'favicon',
               type: 'upload',

@@ -202,11 +202,23 @@ export async function armarFolleto({ idioma, url, origen }: { idioma: Idioma; ur
   const logoDe = (ent: { logo: Imagen | null; logoClaro: Imagen | null }, sobreFoto: boolean) =>
     sobreFoto ? (ent.logo ?? ent.logoClaro) : esClaro ? (ent.logoClaro ?? ent.logo) : (ent.logo ?? ent.logoClaro)
 
+  const elegirVariante = (oscuro: Imagen | null, claro: Imagen | null, variante: 'oscuro' | 'claro') =>
+    variante === 'claro' ? (claro ?? oscuro) : (oscuro ?? claro)
+
+  const fuenteIntro =
+    proyecto.logoIntro === 'nombre'
+      ? null
+      : proyecto.logoIntro === 'comercializadora'
+        ? elegirVariante(proyecto.comercializadora.logo, proyecto.comercializadora.logoClaro, proyecto.logoIntroVariante)
+        : proyecto.logoIntro === 'desarrolladora'
+          ? elegirVariante(proyecto.desarrolladora.logo, proyecto.desarrolladora.logoClaro, proyecto.logoIntroVariante)
+          : elegirVariante(proyecto.logo, proyecto.logoClaro, proyecto.logoIntroVariante)
+
   // ---------- portada ----------
   const fondo = imagen(sitio.intro?.poster) ?? t0?.portada ?? vistas[0]?.imagen ?? null
   const [fotoPortada, logoProyecto, logoComPortada, logoDesPortada, logoComPie, logoDesPie] = await Promise.all([
     fondo ? fotoCaja(fondo.grande, origen, W, H, true) : null,
-    proyecto.logo ? logo(proyecto.logo.url, origen) : null,
+    fuenteIntro ? logo(fuenteIntro.url, origen) : null,
     logoDe(proyecto.comercializadora, true) ? logo(logoDe(proyecto.comercializadora, true)!.url, origen) : null,
     logoDe(proyecto.desarrolladora, true) ? logo(logoDe(proyecto.desarrolladora, true)!.url, origen) : null,
     logoDe(proyecto.comercializadora, false) ? logo(logoDe(proyecto.comercializadora, false)!.url, origen) : null,
