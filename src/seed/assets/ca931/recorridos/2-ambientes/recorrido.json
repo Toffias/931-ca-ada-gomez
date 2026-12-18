@@ -35,8 +35,8 @@
       "titulo": "Cocina",
       "rumbo": 90.0,
       "panorama": "cocina.webp",
-      "x": 50.3,
-      "y": 47.26,
+      "x": 47.29,
+      "y": 46.44,
       "enlaces": [
         "estar",
         "pasillo"

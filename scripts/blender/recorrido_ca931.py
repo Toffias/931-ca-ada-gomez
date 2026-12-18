@@ -137,14 +137,13 @@ def vano(p, mats, eje, c, u0, u1, espesor, alto, puerta=None, **opciones):
         vi["puerta"](p, dict(mats, acero=mats["negro"]), eje, c, u0, u1, espesor, puerta, **opciones)
 
 
-def revestir_bano(p, mats, d0, d1, a0, a1, alto, puerta, ducha=None):
-    """porcelanato de 1,5 cm hasta el cielorraso en las cuatro caras (la de la ducha, `ducha`, más oscura) y piso
-    oscuro: un baño todo blanco y con luz artificial sale sin contraste. puerta = (cara "d0"/"d1"/"a0"/"a1", u0, u1)"""
+def revestir_bano(p, mats, d0, d1, a0, a1, alto, puerta):
+    """Placas símil mármol hasta el cielorraso, incluida la ducha. El piso conserva el porcelanato gris."""
     g = 0.015
     p.caja(a0, d0, a1, d1, 0.02, 0.026, mats["piso_bano"], 0.0)
     caras = {"d0": ("a", d0, 1), "d1": ("a", d1, -1), "a0": ("d", a0, 1), "a1": ("d", a1, -1)}
     for clave, (eje, cara, lado) in caras.items():
-        m = mats["porcelanato_oscuro"] if clave == ducha else mats["porcelanato"]
+        m = mats["placas_bano"]
         u0, u1 = (a0, a1) if eje == "a" else (d0, d1)
         tramos = [(u0, u1, 0, alto)]
         if puerta and puerta[0] == clave:
@@ -498,7 +497,7 @@ def tres_ambientes(col, mats):
     p.caja(2.0, 6.5, 2.1, 7.15, 2.3, alto, mats["pared"], 0.0)
 
     # baño 1: ducha adelante, contra el placard del termo; inodoro, bidet y vanitory contra el baño 2
-    revestir_bano(p, mats, 7.25, 8.8, CARA_MEDIANERA, 2.0, alto, ("a1", 7.25, 8.05), ducha="d0")
+    revestir_bano(p, mats, 7.25, 8.8, CARA_MEDIANERA, 2.0, alto, ("a1", 7.25, 8.05))
     with en_pared(p, 0.45, 8.785, "-d"):
         inodoro(p, mats)
     with en_pared(p, 0.9, 8.785, "-d"):
@@ -506,10 +505,10 @@ def tres_ambientes(col, mats):
     with en_pared(p, 1.33, 8.785, "-d"):
         vanitory(p, mats, 0.55)
     ducha(p, mats, 7.265, 8.1, 0.165, 1.0, (0.995, 7.265, 1.005, 7.75), (0.55, 7.65))
-    plafon(p, col, mats, "Rec_Luz_Bano_1", 1.3, 8.0, zf, alto, 6)
-    luz(col, "Rec_Luz_Espejo_1", 1.6, 8.6, zf + 1.9, 2, tamano=0.5)
+    plafon(p, col, mats, "Rec_Luz_Bano_1", 1.3, 8.0, zf, alto, 4)
+    luz(col, "Rec_Luz_Espejo_1", 1.6, 8.6, zf + 1.9, 1.4, tamano=0.5)
     # baño 2 (en suite): ducha de pared a pared, inodoro y bidet contra la medianera, vanitory contra el pasillo
-    revestir_bano(p, mats, 8.9, 10.85, CARA_MEDIANERA, 2.0, alto, ("d1", 0.80, 1.45), ducha="d0")
+    revestir_bano(p, mats, 8.9, 10.85, CARA_MEDIANERA, 2.0, alto, ("d1", 0.80, 1.45))
     ducha(p, mats, 8.915, 9.55, 0.165, 1.985, (0.165, 9.545, 1.1, 9.555), (1.0, 9.2))
     with en_pared(p, 0.165, 9.8, "+a"):
         inodoro(p, mats)
@@ -517,8 +516,8 @@ def tres_ambientes(col, mats):
         inodoro(p, mats, bidet=True)
     with en_pared(p, 1.985, 10.45, "-a"):
         vanitory(p, mats, 0.7)
-    plafon(p, col, mats, "Rec_Luz_Bano_2", 1.1, 9.9, zf, alto, 6)
-    luz(col, "Rec_Luz_Espejo_2", 1.85, 10.1, zf + 1.9, 2, tamano=0.5)
+    plafon(p, col, mats, "Rec_Luz_Bano_2", 1.1, 9.9, zf, alto, 4)
+    luz(col, "Rec_Luz_Espejo_2", 1.85, 10.1, zf + 1.9, 1.4, tamano=0.5)
 
     # cortinas: voile en el ventanal del estar, rollers en la cocina y los dormitorios
     for u0, u1 in ((0.45, 0.95), (2.43, 2.93)):
@@ -584,14 +583,17 @@ def dos_ambientes(col, mats):
     vano(p, mats, "y", 11.70, 5.73, 6.60, 0.10, alto, "a", lado=1)
     vano(p, mats, "y", 9.30, 5.73, 6.60, 0.10, alto)
 
-    # cocina en L: isla con pileta y desayunador hacia el comedor, mesada con anafe contra la medianera, heladera
+    # U abierta al paso. El granito vuela 2 cm sobre los frentes: los tramos se encuentran a tope.
     with en_pared(p, 8.5, 6.25, "+d"):
         bajo_mesada(p, mats, 1.9, pileta=1.1, alacenas=False, vuelo=0.3, cascada="fin")
-    with en_pared(p, derecha, 8.6, "-a"):
-        bajo_mesada(p, mats, 1.75, anafe=1.2)
-    with en_pared(p, derecha, 9.23, "-a"):
+    with en_pared(p, 8.5, 9.24, "-a"):
+        bajo_mesada(p, mats, 2.37, anafe=1.49)
+    with en_pared(p, 7.26, 9.24, "-d"):
+        bajo_mesada(p, mats, 0.62, alacenas=False)
+        p.caja(0, -0.01, 1.23, 0, 0.9, 1.45, mats["marmol_cocina"], 0.001)
+    with en_pared(p, 6.64, 9.22, "-d"):
         heladera_acero(p, mats, 0.6)
-    luz(col, "Rec_Luz_Cocina_B", derecha - 0.17, 7.72, zf + 1.43, 20, tamano=0.2, largo=1.6)
+    luz(col, "Rec_Luz_Cocina_B", derecha - 0.17, 8.05, zf + 1.43, 20, tamano=0.2, largo=2.2)
     # racks con tele en el estar y en el dormitorio, placard
     with en_pared(p, 5.43, 0.9, "+a"):
         rack(p, mats, 1.6)
@@ -605,7 +607,7 @@ def dos_ambientes(col, mats):
     p.caja(6.6, 9.35, 6.7, 10.02, 2.3, alto, mats["pared"], 0.0)
 
     # baño: vanitory, inodoro y bidet contra el dormitorio; ducha en el rincón de la medianera
-    revestir_bano(p, mats, 10.12, 11.65, 6.7, derecha, alto, ("a0", 10.12, 10.90), ducha="a1")
+    revestir_bano(p, mats, 10.12, 11.65, 6.7, derecha, alto, ("a0", 10.12, 10.90))
     with en_pared(p, 6.75, 11.635, "-d"):
         vanitory(p, mats, 0.55)
     with en_pared(p, 7.6, 11.635, "-d"):
@@ -613,8 +615,8 @@ def dos_ambientes(col, mats):
     with en_pared(p, 8.1, 11.635, "-d"):
         inodoro(p, mats, bidet=True)
     ducha(p, mats, 10.135, 10.95, 7.55, derecha - 0.015, (7.545, 10.45, 7.555, 10.95), (8.05, 10.5))
-    plafon(p, col, mats, "Rec_Luz_Bano_B", 7.4, 10.8, zf, alto, 6)
-    luz(col, "Rec_Luz_Espejo_B", 7.02, 11.45, zf + 1.9, 2, tamano=0.5)
+    plafon(p, col, mats, "Rec_Luz_Bano_B", 7.4, 10.8, zf, alto, 4)
+    luz(col, "Rec_Luz_Espejo_B", 7.02, 11.45, zf + 1.9, 1.4, tamano=0.5)
 
     for u0, u1 in ((6.63, 7.13), (7.86, 8.36)):
         cortina(p, mats, CARA_FRENTE, u0, u1, alto)
@@ -635,10 +637,12 @@ def dos_ambientes(col, mats):
                 enlaces="balcon,cocina,pasillo", **dict(LUZ, exposicion=2.6))
     # el vidrio del ventanal corta la vista a la altura de los ojos: el balcón se enlaza a mano
     camara_pano(col, r, "balcon", "Balcón", 2, 7.2, -0.6, zf, (7.2, -1.4), enlaces="estar")
-    camara_pano(col, r, "cocina", "Cocina", 3, 7.0, 7.6, zf, (8.3, 7.6))
+    # Desde la boca de la U se ven los tres tramos y la heladera no corta el enlace al pasillo.
+    # El dormitorio queda alineado con el pasillo. Evitar dos flechas superpuestas en el mismo vano.
+    camara_pano(col, r, "cocina", "Cocina", 3, 6.45, 7.75, zf, (8.3, 7.75), enlaces="estar,pasillo")
     camara_pano(col, r, "pasillo", "Pasillo", 4, 6.17, 10.5, zf, (6.17, 15.0))
     camara_pano(col, r, "bano", "Baño", 5, 7.15, 10.5, zf, (7.6, 11.65))
-    camara_pano(col, r, "dormitorio", "Dormitorio", 6, 6.3, 12.85, zf, (7.5, 14.0))
+    camara_pano(col, r, "dormitorio", "Dormitorio", 6, 6.3, 12.85, zf, (7.5, 14.0), enlaces="pasillo")
 
 
 # ---------------------------------------------------------------- 4 ambientes con patio (PB)
@@ -693,7 +697,7 @@ def planta_baja(col, mats):
         placard(p, mats, 1.74, prof=0.55)
 
     # baño 1: inodoro y bidet contra el pasillo de los dormitorios, vanitory contra la medianera, ducha al fondo
-    revestir_bano(p, mats, 4.62, 7.35, CARA_MEDIANERA, 2.0, alto, ("a1", 5.20, 6.00), ducha="d1")
+    revestir_bano(p, mats, 4.62, 7.35, CARA_MEDIANERA, 2.0, alto, ("a1", 5.20, 6.00))
     with en_pared(p, 0.57, 4.635, "+d"):
         inodoro(p, mats)
     with en_pared(p, 1.12, 4.635, "+d"):
@@ -701,10 +705,10 @@ def planta_baja(col, mats):
     with en_pared(p, 0.165, 5.7, "+a"):
         vanitory(p, mats, 0.7)
     ducha(p, mats, 6.6, 7.335, 0.165, 1.985, (0.165, 6.595, 1.2, 6.605), (1.0, 7.0))
-    plafon(p, col, mats, "Rec_Luz_Bano_PB_1", 1.1, 5.9, zf, alto, 6)
-    luz(col, "Rec_Luz_Espejo_PB_1", 0.3, 6.05, 1.9, 2, tamano=0.5)
+    plafon(p, col, mats, "Rec_Luz_Bano_PB_1", 1.1, 5.9, zf, alto, 4)
+    luz(col, "Rec_Luz_Espejo_PB_1", 0.3, 6.05, 1.9, 1.4, tamano=0.5)
     # baño 2: todo contra el muro de la portería y la ducha contra la medianera
-    revestir_bano(p, mats, 8.8, 10.3, 5.5, derecha, alto, ("d1", 5.55, 6.35), ducha="a1")
+    revestir_bano(p, mats, 8.8, 10.3, 5.5, derecha, alto, ("d1", 5.55, 6.35))
     with en_pared(p, 6.6, 8.815, "+d"):
         vanitory(p, mats, 0.7)
     with en_pared(p, 6.9, 8.815, "+d"):
@@ -712,7 +716,7 @@ def planta_baja(col, mats):
     with en_pared(p, 7.3, 8.815, "+d"):
         inodoro(p, mats, bidet=True)
     ducha(p, mats, 8.815, 10.285, 7.65, derecha - 0.015, (7.645, 8.815, 7.655, 9.6), (8.1, 9.6))
-    plafon(p, col, mats, "Rec_Luz_Bano_PB_2", 6.8, 9.6, zf, alto, 6)
+    plafon(p, col, mats, "Rec_Luz_Bano_PB_2", 6.8, 9.6, zf, alto, 4)
 
     # cortinas: voile en la puerta-ventana al patio, rollers en los dormitorios
     for u0, u1 in ((0.25, 0.75), (2.75, 3.25)):
@@ -793,10 +797,10 @@ def _rampa(nt, entrada, paradas, constante=False):
     return r.outputs["Color"]
 
 
-def _juntas(nt, bsdf, color, ancho, alto, junta=0.5, relieve=0.15):
+def _juntas(nt, bsdf, color, ancho, alto, junta=0.5, relieve=0.15, espesor=0.002):
     """placas con junta fina (textura de ladrillo sin trabar, UV en metros): mezcla el color de la junta y la hunde"""
     uv = nt.nodes.new("ShaderNodeTexCoord").outputs["UV"]
-    b = _nodo(nt, "ShaderNodeTexBrick", offset=0.0, squash=1.0, **{"Scale": 1.0, "Mortar Size": 0.002,
+    b = _nodo(nt, "ShaderNodeTexBrick", offset=0.0, squash=1.0, **{"Scale": 1.0, "Mortar Size": espesor,
               "Mortar Smooth": 0.3, "Brick Width": ancho, "Row Height": alto})
     nt.links.new(uv, b.inputs["Vector"])
     mezcla = _nodo(nt, "ShaderNodeMix", data_type="RGBA")
@@ -813,7 +817,7 @@ def _juntas(nt, bsdf, color, ancho, alto, junta=0.5, relieve=0.15):
 
 
 def porcelanato_piedra(nombre, color, rugosidad=0.45):
-    """porcelanato gris piedra en placas de 60 × 120 con junta fina: paredes y piso de los baños (foto del cliente)"""
+    """Porcelanato gris piedra en placas de 60 × 120 con junta fina para el piso y la mesada del baño."""
     m, nt, bsdf = vi["arbol_limpio"](nombre)
     ruido = _nodo(nt, "ShaderNodeTexNoise", **{"Scale": 6.0, "Detail": 6.0, "Roughness": 0.6})
     nt.links.new(nt.nodes.new("ShaderNodeTexCoord").outputs["UV"], ruido.inputs["Vector"])
@@ -858,6 +862,46 @@ def marmol_veteado(nombre):
     return m
 
 
+def placas_bano():
+    """Placas pulidas de 120 × 60 cm. El veteado se deforma sin torcer las juntas en UV métricas."""
+    m, nt, bsdf = vi["arbol_limpio"]("REC_Placas_Bano")
+    uv = nt.nodes.new("ShaderNodeTexCoord").outputs["UV"]
+    # Cambiar el corte de la veta en cada placa, manteniendo la escala física.
+    placa = _nodo(nt, "ShaderNodeVectorMath", operation="SNAP")
+    nt.links.new(uv, placa.inputs[0])
+    placa.inputs[1].default_value = (1.2, 0.6, 1)
+    corte = _nodo(nt, "ShaderNodeVectorMath", operation="MULTIPLY_ADD")
+    nt.links.new(placa.outputs[0], corte.inputs[0])
+    corte.inputs[1].default_value = (1.17, 2.35, 0)
+    nt.links.new(uv, corte.inputs[2])
+    ruido = _nodo(nt, "ShaderNodeTexNoise", Scale=2.7, Detail=8.0, Roughness=0.63)
+    nt.links.new(corte.outputs[0], ruido.inputs["Vector"])
+    desvio = _nodo(nt, "ShaderNodeVectorMath", operation="MULTIPLY_ADD")
+    nt.links.new(ruido.outputs["Color"], desvio.inputs[0])
+    desvio.inputs[1].default_value = (0.36, 0.32, 0)
+    nt.links.new(corte.outputs[0], desvio.inputs[2])
+    mapa = _nodo(nt, "ShaderNodeMapping", Rotation=(0, 0, 0.44), Scale=(1.6, 0.65, 1))
+    nt.links.new(desvio.outputs[0], mapa.inputs["Vector"])
+    vetas = _nodo(nt, "ShaderNodeTexVoronoi", voronoi_dimensions="2D", feature="DISTANCE_TO_EDGE", Scale=1.0)
+    nt.links.new(mapa.outputs[0], vetas.inputs["Vector"])
+    base = (0.73, 0.73, 0.72)
+    color = _rampa(nt, vetas.outputs["Distance"], [
+        (0, (0.16, 0.17, 0.19)), (0.004, (0.30, 0.31, 0.33)), (0.012, (0.54, 0.55, 0.56)),
+        (0.034, (0.64, 0.65, 0.65)), (0.09, base), (0.26, (0.76, 0.76, 0.75))])
+    # La veta pierde intensidad por tramos, como en las placas de la referencia.
+    velo = _rampa(nt, ruido.outputs["Fac"], [(0.39, (0.04,) * 3), (0.565, (0.99,) * 3)])
+    mezcla = _nodo(nt, "ShaderNodeMixRGB")
+    nt.links.new(velo, mezcla.inputs[0])
+    nt.links.new(color, mezcla.inputs[1])
+    mezcla.inputs[2].default_value = (*base, 1)
+    _juntas(nt, bsdf, mezcla.outputs[0], 1.2, 0.6, junta=0.70, relieve=0.10, espesor=0.0013)
+    bsdf.inputs["Roughness"].default_value = 0.13
+    bsdf.inputs["Coat Weight"].default_value = 0.25
+    bsdf.inputs["Coat Roughness"].default_value = 0.12
+    m.diffuse_color = (*base, 1)
+    return m
+
+
 def materiales_recorrido(mats):
     liso = vi["liso"]
     mats = dict(mats)
@@ -867,8 +911,8 @@ def materiales_recorrido(mats):
     mats["sombra"] = liso("REC_Sanitario_Interior", (0.8, 0.8, 0.79), 0.08)
     mats["screen"] = vi["voile"]("REC_Screen")
     # terminaciones que pasó el cliente (fotos de referencia de cocina y baño): mesada de granito negro, bacha gris,
-    # anafe gris y horno negro, muebles laqueados taupe, revestimiento símil mármol; baños en porcelanato gris piedra
-    # (paredes y piso), vanitory de roble con mesada gris, grifería negra y grafito; aberturas negras
+    # anafe gris y horno negro, muebles laqueados taupe, revestimiento símil mármol; baños con placas blancas,
+    # piso gris piedra, vanitory de roble con mesada gris, grifería negra y grafito; aberturas negras
     mats["granito"] = granito_negro("REC_Granito_Negro")
     mats["marmol_cocina"] = marmol_veteado("REC_Marmol_Cocina")
     mats["laca_taupe"] = liso("REC_Laca_Taupe", (0.4, 0.365, 0.32), 0.38, **{"Coat Weight": 0.15})
@@ -879,8 +923,7 @@ def materiales_recorrido(mats):
     mats["griferia"] = liso("REC_Griferia_Negra", (0.02, 0.02, 0.02), 0.4, Metallic=0.8)
     mats["grafito"] = liso("REC_Griferia_Grafito", (0.12, 0.12, 0.12), 0.25, Metallic=1.0)
     mats["mesada_bano"] = porcelanato_piedra("REC_Mesada_Bano", (0.33, 0.315, 0.29), rugosidad=0.3)
-    mats["porcelanato"] = porcelanato_piedra("REC_Porcelanato_Piedra", (0.23, 0.215, 0.195))
-    mats["porcelanato_oscuro"] = mats["porcelanato"]   # la ducha lleva el mismo porcelanato, como en la foto
+    mats["placas_bano"] = placas_bano()
     mats["piso_bano"] = porcelanato_piedra("REC_Piso_Bano", (0.27, 0.255, 0.235), rugosidad=0.5)
     return mats
 

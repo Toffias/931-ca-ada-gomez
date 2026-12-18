@@ -275,6 +275,17 @@ export const obtenerAmenities = cache(async () => {
   }))
 })
 
+// En CA931 las panorámicas están niveladas a 1,55 m. Al entrar, bajar la mirada hacia la cama
+// o el vanitory y abrir el campo visual para abarcar los dos extremos de la cocina B.
+function encuadreRecorrido(slug: string, clave: string) {
+  // En vertical solo entra un tramo. Orientar la entrada hacia el retorno y la heladera.
+  if (slug === '2-ambientes' && clave === 'cocina') return { inclinacion: -22, zoom: 0, giroVertical: -36 }
+  if (clave === 'principal' || clave === 'dormitorio' || clave.startsWith('dormitorio-')) {
+    return { inclinacion: -27, zoom: 16 }
+  }
+  if (clave === 'bano' || clave === 'bano-suite') return { inclinacion: -15, zoom: 12 }
+}
+
 export const obtenerRecorridos = cache(async () => {
   const payload = await obtenerPayload()
   const res = await payload.find({ collection: 'recorridos', depth: 1, limit: 100, sort: 'orden', locale: await idiomaActual() })
@@ -289,6 +300,7 @@ export const obtenerRecorridos = cache(async () => {
         clave: p.clave,
         titulo: p.titulo ?? p.clave,
         rumbo: p.rumbo ?? 0,
+        encuadre: encuadreRecorrido(r.slug ?? '', p.clave),
         panorama: urlDe(p.panorama),
         x: p.x,
         y: p.y,

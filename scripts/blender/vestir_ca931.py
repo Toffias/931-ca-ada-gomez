@@ -121,10 +121,99 @@ def alfombra(p, mats, a0, a1, d0, d1):
     p.caja(a0, d0, a1, d1, 0.0, 0.012, mats["alfombra"], 0.004)
 
 
+def textil(p, material, nx, ny, punto):
+    """Dos caras de tela unidas por el canto. punto(u, v, lado) da la posición de cada paño en metros."""
+    bm = bmesh.new()
+    bordes = []
+    for lado in (1, -1):
+        filas = [[bm.verts.new(punto(i / nx, j / ny, lado)) for i in range(nx + 1)] for j in range(ny + 1)]
+        for arriba, abajo in zip(filas, filas[1:]):
+            for i in range(nx):
+                cara = (arriba[i], arriba[i + 1], abajo[i + 1], abajo[i])
+                bm.faces.new(cara if lado == 1 else cara[::-1])
+        bordes.append(filas[0][:-1] + [fila[-1] for fila in filas[:-1]]
+                      + filas[-1][:0:-1] + [fila[0] for fila in filas[:0:-1]])
+    frente, dorso = bordes
+    for i in range(len(frente)):
+        bm.faces.new((frente[i - 1], dorso[i - 1], dorso[i], frente[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    p._sumar(bm, material, suave=True)
+
+
+def almohada(p, mat, ancho, alto, fondo, fase):
+    """Funda con reborde cosido, relleno comprimido en la base y pliegues que nacen en las costuras."""
+    from math import sin, exp
+
+    def punto(u, v, lado):
+        x, z = 2 * u - 1, 2 * v - 1
+        borde = min((1 - abs(x)) * ancho, (1 - abs(z)) * alto) / 2
+        relleno = ((1 - abs(x) ** 3) * (1 - abs(z) ** 3)) ** 0.45
+        costura = 1 - 0.58 * exp(-((borde - 0.012) / 0.007) ** 2)
+        arruga = (sin(33 * x + 7 * z + fase + 2 * sin(9 * x)) * z ** 4
+                  + sin(26 * z - 4 * x + fase + sin(7 * z)) * x ** 4)
+        y = 0.008 * sin(5 * x + fase) * z + 0.006 * sin(6 * z - fase) * x
+        y += lado * (0.002 + relleno * costura * (fondo / 2 + 0.019 * arruga - 0.01 * z))
+        return (x * ancho / 2 * (0.97 + 0.03 * z * z - 0.045 * (x * z) ** 12),
+                y, z * alto / 2 * (0.97 + 0.03 * x * x - 0.04 * (x * z) ** 12) + 0.005 * sin(8 * x + fase))
+
+    textil(p, mat, 72, 48, punto)
+
+
+def ropa_de_cama(p, mats, mitad):
+    """Edredón con embozo y manta de pie. Los dos siguen la misma curva sobre el canto del colchón."""
+    from math import sin, cos, pi, exp, copysign
+
+    def pano(u, v, lado, capa="edredon"):
+        manta = capa == "manta"
+        s = (2 * u - 1) * (mitad + (0.41 if manta else 0.30))
+        if capa == "embozo":
+            t = 0.555 + 0.235 * v
+        else:
+            t = 1.44 + 0.46 * v if manta else 0.56 + 1.68 * v
+        t += 0.012 * sin(7 * s + 3 * v)
+        # Una sola curva radial en las esquinas. Doblar cada eje por separado comprimía la tela
+        # en una línea vertical cuando ambos alcanzaban los 90 grados.
+        dx, dy = max(abs(s) - mitad + 0.065, 0), max(t - 1.93, 0)
+        distancia = math.hypot(dx, dy)
+        nx, ny = (dx / distancia, dy / distancia) if distancia else (0, 0)
+        radio = 0.105
+        arco = min(distancia / radio, pi / 2)
+        caida = radio * (1 - cos(arco)) + max(distancia - radio * pi / 2, 0)
+        # Variación suave sobre el colchón y pliegues más profundos en los paños que cuelgan.
+        onda = 0.006 * sin(19 * s + 4 * t + sin(13 * t)) + 0.003 * sin(39 * t + 6 * sin(5 * s))
+        lateral = 0.011 * sin(20 * t + 1.6 * sin(11 * t) + 6 * dx) + 0.004 * sin(59 * t + 3 * s)
+        pie = 0.013 * sin(24 * s + 1.5 * sin(7 * s) + 8 * dy)
+        borde = min(u, 1 - u, v, 1 - v)
+        espesor = (0.029 if capa == "edredon" else 0.013) * (1 - 0.8 * exp(-borde * 105))
+        volumen = lado * espesor + onda + (lateral * nx + pie * ny) * sin(arco)
+        if manta:
+            volumen += 0.043 + 0.007 * sin(32 * t + 2 * sin(6 * s))
+        elif capa == "embozo":
+            volumen += 0.040 + 0.009 * sin(pi * v) - 0.004 * exp(-((v - 0.91) / 0.03) ** 2)
+        avance = (radio + volumen) * sin(arco)
+        return (copysign(abs(s) - dx + nx * avance, s), t - dy + ny * avance,
+                0.555 - caida + volumen * cos(arco))
+
+    textil(p, mats["acolchado"], 112, 96, pano)
+    textil(p, mats["sabana"], 112, 24, lambda u, v, lado: pano(u, v, lado, "embozo"))
+    textil(p, mats["salvia"], 112, 36, lambda u, v, lado: pano(u, v, lado, "manta"))
+
+
 def cama(p, mats, a, d, giro, ancho, doble):
-    """cabecera en (a, d); giro 180 = contra el contrafrente (la cama hacia la calle), 0 = contra el frente"""
+    """Cabecera en (a, d), pies hacia +Y local. La ropa se apoya sobre el colchón a 52 cm del piso."""
+    h = ancho / 2
     with p.en(a, d, giro):
-        vi["cama"](p, mats, -ancho / 2, 0.0, ancho / 2, 2.0, "y1", doble=doble)
+        p.caja(-h - 0.04, 0.015, h + 0.04, 0.105, 0.04, 1.07, mats["tapizado"], 0.035, 6)
+        p.caja(-h + 0.09, 0.18, h - 0.09, 1.91, 0, 0.11, mats["nogal"], 0.015)
+        p.caja(-h, 0.105, h, 2.0, 0.10, 0.30, mats["tapizado"], 0.035, 5)
+        p.caja(-h + 0.01, 0.11, h - 0.01, 1.99, 0.30, 0.52, mats["sabana"], 0.065, 8)
+        for lado in ((-1, 1) if doble else (0,)):
+            x = lado * h / 2
+            with p.en(x, 0.248, lado * 2, 0.732, inclinar=-22 + lado * 2):
+                almohada(p, mats["sabana"], 0.76, 0.47, 0.225, lado + 2)
+            with p.en(x - lado * 0.015, 0.46, -lado * 3, 0.665, inclinar=-33 - lado * 3):
+                almohada(p, mats["manta"], 0.64, 0.33, 0.17, lado + 5)
+        ropa_de_cama(p, mats, h)
 
 
 def estar(p, mats, a, d, giro, alfombra_):
@@ -162,7 +251,6 @@ def modelos_tipo(col, z, piso):
     modelo("ceramic_vase_01", col, 1.15, 1.8, 0, z + 0.755, piso)
     modelo("wooden_bowl_01", col, 3.3, 2.1, 0, z + 0.9, piso)
     modelo("modern_coffee_table_01", col, 6.95, 1.85, 90, z, piso)
-    modelo("potted_plant_01", col, 5.75, 0.75, 0, z, piso)
     modelo("ceramic_vase_03", col, 6.95, 4.3, 0, z + 0.755, piso)
 
 

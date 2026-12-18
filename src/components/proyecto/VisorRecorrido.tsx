@@ -15,6 +15,7 @@ export type PuntoRecorrido = {
   clave: string
   titulo: string
   rumbo: number
+  encuadre?: { inclinacion: number; zoom: number; giroVertical?: number }
   panorama: string | null
   // la misma toma en otro momento del día (clave de `variantes` → panorámica); sin ella se ve `panorama`
   panoramas?: Record<string, string | null>
@@ -86,15 +87,18 @@ const flechasDe = (origen: PuntoRecorrido, puntos: PuntoRecorrido[]): MarkerConf
 export function VisorRecorrido({ puntos, inicial, plano, variantes = [], onCambio }: Props) {
   const t = useTextos()
   const textos = useRef(t)
-  textos.current = t
   const caja = useRef<HTMLDivElement>(null)
   const tour = useRef<VirtualTourPlugin | null>(null)
   const [actual, setActual] = useState(inicial ?? puntos[0]?.clave)
   const [variante, setVariante] = useState(variantes[0]?.clave)
   const varianteRef = useRef(variante)
-  varianteRef.current = variante
   const onCambioRef = useRef(onCambio)
-  onCambioRef.current = onCambio
+
+  useEffect(() => {
+    textos.current = t
+    varianteRef.current = variante
+    onCambioRef.current = onCambio
+  }, [t, variante, onCambio])
 
   useEffect(() => {
     if (!caja.current || !puntos.length) return
@@ -109,6 +113,16 @@ export function VisorRecorrido({ puntos, inicial, plano, variantes = [], onCambi
     ]).then(([{ Viewer }, { MarkersPlugin }, { VirtualTourPlugin }]) => {
       if (!vivo || !caja.current) return
       const inicio = puntos.find((p) => p.clave === inicial) ?? puntos[0]
+      const contenedor = caja.current
+      const vistaDe = (p: PuntoRecorrido) => {
+        const vertical = contenedor.clientHeight > contenedor.clientWidth
+        const giro = vertical ? (p.encuadre?.giroVertical ?? 0) : 0
+        return {
+          rotateTo: { yaw: `${p.rumbo + giro}deg`, pitch: `${p.encuadre?.inclinacion ?? 0}deg` },
+          zoomTo: p.encuadre?.zoom ?? 50,
+        }
+      }
+      const vistaInicial = vistaDe(inicio)
       const nodos: VirtualTourNode[] = puntos.map((p) => ({
         id: p.clave,
         panorama: panoramaDe(p, varianteRef.current),
@@ -119,10 +133,12 @@ export function VisorRecorrido({ puntos, inicial, plano, variantes = [], onCambi
         links: [],
       }))
       viewer = new Viewer({
-        container: caja.current,
+        container: contenedor,
         loadingTxt: textos.current.comun.cargando,
-        // arranca mirando al centro de la panorámica: hacia donde apuntaba la cámara
-        defaultYaw: `${inicio.rumbo}deg`,
+        // El rumbo sigue nivelado para las flechas. El encuadre solo afecta la vista de entrada.
+        defaultYaw: vistaInicial.rotateTo.yaw,
+        defaultPitch: vistaInicial.rotateTo.pitch,
+        defaultZoomLvl: vistaInicial.zoomTo,
         navbar: ['zoom', 'move', 'caption', 'fullscreen'],
         lang: textos.current.recorridos.visor,
         plugins: [
@@ -135,8 +151,12 @@ export function VisorRecorrido({ puntos, inicial, plano, variantes = [], onCambi
               nodes: nodos,
               startNodeId: inicio.clave,
               // cambiar el momento del día recarga el mismo punto: fundido sin girar ni mostrar el cargador
-              transitionOptions: (destino: VirtualTourNode, origen?: VirtualTourNode) =>
-                origen?.id === destino.id ? { showLoader: false, speed: 900, rotation: false, effect: 'fade' } : {},
+              transitionOptions: (destino: VirtualTourNode, origen?: VirtualTourNode) => {
+                if (origen?.id === destino.id) return { showLoader: false, speed: 900, rotation: false, effect: 'fade' }
+                const punto = porClave.get(destino.id)
+                const anterior = origen && porClave.get(origen.id)
+                return punto && (punto.encuadre || anterior?.encuadre) ? vistaDe(punto) : {}
+              },
             },
           ],
         ],

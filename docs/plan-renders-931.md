@@ -198,11 +198,18 @@ encolado; ~15 min por panorámica de 6144 × 3072 en la RX 6700 XT). El seed los
 (porcelanato símil madera en tablas: la textura `wood_floor` ya lo es) en toda la unidad, cocina incluida y
 corrido por los vanos de las puertas (30/10); cocina con muebles laqueados taupe y perfil
 gola de aluminio, mesada de granito negro pulido con desayunador en cascada hasta el piso, bacha gris, anafe a gas
-gris con horno negro abajo y revestimiento símil mármol blanco veteado entre mesada y alacenas; baños en porcelanato
-gris piedra de 60 × 120 en paredes y piso, vanitory de roble suspendido de dos cajones con mesada gris y bacha bajo
+gris con horno negro abajo y revestimiento símil mármol blanco veteado entre mesada y alacenas. Los baños llevan
+placas pulidas símil mármol blanco de 120 × 60 cm en paredes y ducha, piso de porcelanato gris piedra,
+vanitory de roble suspendido de dos cajones con mesada gris y bacha bajo
 mesada, espejo con LED perimetral, inodoro de apoyo con mochila, mampara con perfil negro y lluvia negra; aberturas
 negras (carpinterías y manijas). Están en `recorrido_ca931.py` (`materiales_recorrido`, `bajo_mesada`, `vanitory`,
 `inodoro`, `ducha`); granito, mármol y porcelanato son procedurales, sin texturas nuevas.
+
+En las unidades B la cocina forma una U abierta hacia el paso. El desayunador con bacha mira al comedor,
+el anafe queda sobre la medianera y el retorno termina en la heladera junto al pasillo. La cámara de cocina
+se ubica en la boca de la U para mantener la vista directa al pasillo. En el estar se retiró la maceta que
+invadía el rack. Las camas de las tres tipologías se modelan en `vestir_ca931.py` con almohadas de dos tamaños,
+edredón con embozo y manta a los pies.
 
 **Control de calidad de cada render:** ponerlo al lado (o encima, en diferencia) de la referencia con la misma
 cámara y revisar: proporciones, colores de cada material, cantidad de listones, ubicación del número 931, plantas y

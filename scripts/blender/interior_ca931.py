@@ -100,12 +100,13 @@ def muebles_tipo(m, s):
     caja(m, "INT_Mueble", 13.2, 14.8, 2.6, 3.03, 0, 0.5)                      # rack del principal
     cama(s, 14.1, 15.0, 3.58, 5.58, cabecera="a1", mesitas=False)
     caja(m, "INT_Madera_Mueble", 11.25, 11.85, 4.15, 5.56, 0, 2.0)         # placard del dormitorio 2
-    # B: estar, comedor, cocina en L (isla con pileta y desayunador, mesada con anafe contra la medianera)
+    # B: cocina en U, con la heladera al extremo del retorno, junto al paso al pasillo.
     estar(s, sofa=(0.8, 2.6, 7.65, 8.45), respaldo="a1", mesita=(1.2, 2.2, 6.9, 7.4), rack=None)
     caja(m, "INT_Mueble", 0.9, 2.5, 5.45, 5.6, 0, 0.5)                        # rack
     mesa(s, 3.5, 5.1, 6.5, 7.4)
-    mesada(m, 6.85, 8.6, 7.93, 8.5, anafe=7.4)
-    heladera(m, 8.6, 9.2, 7.86, 8.5)
+    mesada(m, 6.85, 9.24, 7.90, 8.5, anafe=7.75)
+    mesada(m, 8.64, 9.24, 7.26, 7.90)
+    heladera(m, 8.58, 9.22, 6.64, 7.24)
     mesada(m, 5.95, 6.85, 6.6, 8.5, banquetas="d0", pileta=True, sueltos=s)
     caja(m, "INT_Mueble", 9.35, 10.02, 6.7, 8.51, 0, 2.3)                     # placard del termo
     # baño: vanitory, inodoro y bidet contra el dormitorio; ducha en el rincón de la medianera
