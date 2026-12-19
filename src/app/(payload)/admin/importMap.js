@@ -21,6 +21,10 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { EnlaceSeguridad as EnlaceSeguridad_960541a0b24e12782df7b80f1c24a12a } from '../../../components/admin/EnlaceSeguridad'
+import { GuardiaSegundoFactor as GuardiaSegundoFactor_fc2d15b4c7b2b8e894b94b9283a9e877 } from '../../../components/admin/GuardiaSegundoFactor'
+import { LoginDosPasos as LoginDosPasos_0e62fe0113810eb809b8d2236e4959fa } from '../../../components/admin/LoginDosPasos'
+import { VistaSeguridad as VistaSeguridad_8a0cb5cd70ba4e2e2c1e81665a293889 } from '../../../components/admin/VistaSeguridad'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -48,5 +52,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/EnlaceSeguridad#EnlaceSeguridad": EnlaceSeguridad_960541a0b24e12782df7b80f1c24a12a,
+  "/components/admin/GuardiaSegundoFactor#GuardiaSegundoFactor": GuardiaSegundoFactor_fc2d15b4c7b2b8e894b94b9283a9e877,
+  "/components/admin/LoginDosPasos#LoginDosPasos": LoginDosPasos_0e62fe0113810eb809b8d2236e4959fa,
+  "/components/admin/VistaSeguridad#VistaSeguridad": VistaSeguridad_8a0cb5cd70ba4e2e2c1e81665a293889,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

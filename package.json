@@ -21,6 +21,7 @@
     "cargar:plantas": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/cargar-plantas.ts",
     "cargar:fachadas": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/cargar-fachadas.ts",
     "cargar:recorridos": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/cargar-recorridos.ts",
+    "seguridad:quitar-2fa": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/quitar-segundo-factor.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

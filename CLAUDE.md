@@ -18,6 +18,14 @@ acá ("Use this template" en GitHub) y se configura con la checklist de abajo. L
   ("supermercado cerca de <dirección>", un chip cada una) con la **Maps Embed API**: necesitan
   `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY` (pública, restringida por dominio) y sin ella no aparecen. La lista de
   cercanías del panel sigue curada en el admin, sin Places API. Las mismas vistas están en la ficha (modo Ubicación).
+- Seguridad del admin (`src/lib/seguridad/`): límite por IP con ventana fija en los endpoints anónimos de auth y en
+  los formularios públicos (grupos login, cuenta, token, formularios; IPv6 por /64), y bloqueo de 60 min con 403 a
+  todo pedido anónimo de la IP que pase un tope, en `src/proxy.ts` (las Server Actions cuentan adentro con
+  `limitarPedido`). Todo por variables `SEGURIDAD_*` (ver `.env.example` y *Seguridad del login* en
+  `docs/deploy.md`). Verificación en dos pasos **obligatoria** (app TOTP o código por mail): `/api/users/login` y
+  `/reset-password` reemplazan a los de Payload, el admin usa `components/admin/LoginDosPasos` y la pantalla
+  `/admin/seguridad`, y un usuario sin 2FA no tiene acceso a nada más (reglas envueltas en `payload.config.ts`).
+  GraphQL está apagado. Colección o global nuevo: entra solo por el `.map(exigirSegundoFactor…)` del config.
 - Leads: se guardan en Payload (colección `Consultas`) y cada una se avisa por mail (`src/lib/aviso-consulta.ts`,
   vía `after()`) a *Proyecto → Contacto → Emails que reciben las consultas* (o al email de contacto). Mails con
   **Resend** si hay `RESEND_API_KEY`; si no, `src/lib/email-consola.ts` los imprime en la consola del server.

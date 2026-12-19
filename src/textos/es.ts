@@ -167,6 +167,7 @@ export const es = {
     // respuestas del servidor (src/app/(frontend)/acciones.ts)
     gracias: '¡Gracias! Te vamos a contactar pronto.',
     faltaNombre: 'Contanos tu nombre.',
+    demasiados: 'Recibimos demasiados envíos desde tu conexión. Probá de nuevo más tarde.',
     emailInvalido: 'Revisá el email.',
     faltaPrivacidad: 'Para enviar la consulta tenés que aceptar la política de privacidad.',
     error: 'No pudimos enviar la consulta. Probá de nuevo en unos minutos.',
@@ -393,6 +394,7 @@ export const es = {
     bajaYaEstaba: 'Este email ya no recibe los avances de obra.',
     bajaInvalida: 'El link no es válido. Probá con el de un mail más reciente.',
     bajaError: 'No pudimos darte de baja. Probá de nuevo en unos minutos.',
+    demasiados: 'Recibimos demasiados pedidos desde tu conexión. Probá de nuevo más tarde.',
     mail: {
       asuntoAvance: (titulo: string, proyecto: string) => `Avance de obra: ${titulo} · ${proyecto}`,
       introAvance: (proyecto: string) => `Hay un avance de obra nuevo en ${proyecto}.`,

@@ -158,6 +158,7 @@ export const en: Textos = {
     otraConsulta: 'Send another enquiry',
     gracias: "Thank you! We'll be in touch soon.",
     faltaNombre: 'Please tell us your name.',
+    demasiados: 'We received too many submissions from your connection. Please try again later.',
     emailInvalido: 'Please check your email.',
     faltaPrivacidad: 'You need to accept the privacy policy to send your enquiry.',
     error: "We couldn't send your enquiry. Please try again in a few minutes.",
@@ -377,6 +378,7 @@ export const en: Textos = {
     bajaYaEstaba: 'This email no longer receives construction updates.',
     bajaInvalida: 'This link is not valid. Try the one in a more recent email.',
     bajaError: "We couldn't unsubscribe you. Please try again in a few minutes.",
+    demasiados: 'We received too many requests from your connection. Please try again later.',
     mail: {
       asuntoAvance: (titulo: string, proyecto: string) => `Construction update: ${titulo} · ${proyecto}`,
       introAvance: (proyecto: string) => `There's a new construction update at ${proyecto}.`,
