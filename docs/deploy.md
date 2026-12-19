@@ -39,6 +39,28 @@ byte iguales (incluidos los tamaños `tarjeta` y `grande`). No viajan usuarios n
 - Variables nuevas: agregarlas a mano en `/var/www/ca931/.env`. Las `NEXT_PUBLIC_*` necesitan build.
 - La Google Maps Embed key está restringida por dominio: sumar `ca931.apzsoftware.online` en Google Cloud.
 
+## Seguridad del login (límites por IP y 2FA)
+
+Ver `src/lib/seguridad/` y las variables `SEGURIDAD_*` de `.env.example` (todas opcionales).
+
+- **nginx tiene que pasar la IP real**, si no el límite por IP no ve a nadie (sin IP todo queda exento). En el
+  `location /` de `/etc/nginx/sites-available/ca931`:
+  ```nginx
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  ```
+  La app lee sólo `X-Real-IP` (`SEGURIDAD_CABECERA_IP=x-real-ip`). Si nginx no la pisa, el cliente la puede inventar:
+  verificarlo con `grep -n X-Real-IP /etc/nginx/sites-available/ca931` antes de desplegar.
+- Una IP que pasa un tope queda bloqueada 60 min (403 a todo pedido sin sesión) y queda en los logs:
+  `pm2 logs ca931 | grep ip_bloqueada`. Un deploy (`pm2 reload`) borra contadores y bloqueos.
+- Para apagarlo de emergencia: `SEGURIDAD_ACTIVA=false` en el `.env` y `pm2 reload ca931`. IPs fijas que no se
+  limitan (la oficina): `SEGURIDAD_IPS_EXENTAS`.
+- **2FA obligatorio** para todos los usuarios del admin (todos son administradores). El primer ingreso después del
+  deploy lleva a *Seguridad* a configurarlo (app TOTP o código por mail). Con código por mail hace falta
+  `RESEND_API_KEY`: sin ella el código no se imprime en la consola, a propósito.
+- Alguien perdió el celular o la casilla: en el VPS, `pnpm seguridad:quitar-2fa <email>` (le cierra las sesiones y
+  al volver a entrar lo configura de nuevo).
+
 ## Secrets de GitHub
 
 | Secret | Valor |

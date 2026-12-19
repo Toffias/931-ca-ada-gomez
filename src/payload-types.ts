@@ -643,6 +643,15 @@ export interface SuscriptorObra {
 export interface User {
   id: number;
   nombre?: string | null;
+  /**
+   * Se configura en Seguridad (menú lateral). Es obligatoria para usar el admin.
+   */
+  segundoFactor?: {
+    metodo?: ('totp' | 'email') | null;
+    secreto?: string | null;
+    ultimoPaso?: number | null;
+    actualizado?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1126,6 +1135,14 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   nombre?: T;
+  segundoFactor?:
+    | T
+    | {
+        metodo?: T;
+        secreto?: T;
+        ultimoPaso?: T;
+        actualizado?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   email?: T;

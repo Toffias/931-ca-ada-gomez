@@ -1,11 +1,13 @@
 'use server'
 
 import config from '@payload-config'
+import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { getPayload } from 'payload'
 
 import { avisarConsulta } from '@/lib/aviso-consulta'
 import { esIdioma, IDIOMA_DEFECTO } from '@/lib/idiomas'
+import { limitarPedido } from '@/lib/seguridad/limites'
 import { darDeBaja, mandarBienvenida, suscribir } from '@/lib/suscripcion-obra'
 import { textosDe } from '@/textos'
 
@@ -23,6 +25,7 @@ export async function enviarConsulta(_prev: ResultadoConsulta | null, form: Form
 
   // campo trampa para bots: los humanos no lo ven
   if (form.get('sitio_web')) return { ok: true, mensaje: t.gracias }
+  if (!(await formularioPermitido())) return { ok: false, mensaje: t.demasiados }
 
   const texto = (k: string, max = 2000) => String(form.get(k) ?? '').trim().slice(0, max)
   const nombre = texto('nombre', 120)
@@ -69,6 +72,9 @@ export async function enviarConsulta(_prev: ResultadoConsulta | null, form: Form
   }
 }
 
+// formularios públicos: tope por IP (pasarlo bloquea la IP, ver src/lib/seguridad)
+const formularioPermitido = async () => limitarPedido(await headers(), 'formularios').permitido
+
 const idiomaDe = (form: FormData) => {
   const v = form.get('idioma')
   return esIdioma(v) ? v : IDIOMA_DEFECTO
@@ -79,6 +85,7 @@ export async function suscribirseObra(_prev: ResultadoConsulta | null, form: For
   const idioma = idiomaDe(form)
   const t = textosDe(idioma).suscripcion
   if (form.get('sitio_web')) return { ok: true, mensaje: '' }
+  if (!(await formularioPermitido())) return { ok: false, mensaje: t.demasiados }
 
   const email = String(form.get('email') ?? '').trim().slice(0, 200)
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, mensaje: t.emailInvalido }
@@ -98,6 +105,7 @@ export async function suscribirseObra(_prev: ResultadoConsulta | null, form: For
 /** Baja desde el link de los mails: pide un clic en la página, así los antivirus que abren los links no dan de baja a nadie. */
 export async function bajaObra(_prev: ResultadoConsulta | null, form: FormData): Promise<ResultadoConsulta> {
   const t = textosDe(idiomaDe(form)).suscripcion
+  if (!(await formularioPermitido())) return { ok: false, mensaje: t.demasiados }
   try {
     const ok = await darDeBaja(await getPayload({ config }), String(form.get('token') ?? ''))
     return ok ? { ok: true, mensaje: '' } : { ok: false, mensaje: t.bajaInvalida }

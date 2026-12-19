@@ -22,6 +22,7 @@ import { Unidades } from './collections/Unidades'
 import { Users } from './collections/Users'
 import { emailConsola } from './lib/email-consola'
 import { LOCALIZACION } from './lib/localizacion'
+import { exigirSegundoFactorEnColeccion, exigirSegundoFactorEnGlobal } from './lib/seguridad/segundo-factor'
 import { Sitio } from './globals/Sitio'
 
 const filename = fileURLToPath(import.meta.url)
@@ -40,15 +41,30 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' · Admin' },
+    components: {
+      // login en dos pasos (email + contraseña, después el código) y pantalla para configurar el 2FA
+      views: {
+        login: { Component: '/components/admin/LoginDosPasos#LoginDosPasos' },
+        seguridad: { Component: '/components/admin/VistaSeguridad#VistaSeguridad', path: '/seguridad', meta: { title: 'Seguridad' } },
+      },
+      // sin 2FA, el admin sólo deja entrar a Seguridad
+      providers: ['/components/admin/GuardiaSegundoFactor#GuardiaSegundoFactor'],
+      afterNavLinks: ['/components/admin/EnlaceSeguridad#EnlaceSeguridad'],
+    },
   },
+  // el sitio no usa GraphQL: apagado, no queda otra puerta de login sin límites ni segundo factor
+  graphQL: { disable: true },
   i18n: {
     supportedLanguages: { es },
     fallbackLanguage: 'es',
   },
   // idioma del contenido (el de la interfaz del admin es i18n, arriba)
   localization: LOCALIZACION,
-  collections: [Edificios, Tipologias, Unidades, Amenities, Recorridos, AvancesDeObra, Articulos, Autores, Consultas, SuscriptoresObra, Media, Users],
-  globals: [Sitio],
+  // un usuario sin verificación en dos pasos no puede leer ni tocar nada hasta configurarla (src/lib/seguridad)
+  collections: [Edificios, Tipologias, Unidades, Amenities, Recorridos, AvancesDeObra, Articulos, Autores, Consultas, SuscriptoresObra, Media, Users].map(
+    exigirSegundoFactorEnColeccion,
+  ),
+  globals: [Sitio].map(exigirSegundoFactorEnGlobal),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
